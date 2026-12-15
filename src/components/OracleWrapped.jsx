@@ -732,7 +732,7 @@ export default function OracleWrapped({
                 : 'บันทึกทุกงวดที่คุณเลือกไว้ตลอดปี 2026 พร้อมให้ย้อนดูทุกจังหวะสำคัญ'}
             </p>
 
-            <div className="oracle-stat-grid-3 oracle-stagger">
+            <div className="oracle-stat-grid-4 oracle-stagger">
               <div className="oracle-stat-card">
                 <div className="oracle-stat-label">ตรงเป๊ะ (Exact)</div>
                 <div className="oracle-stat-val teal">{profile.exactCount}</div>
@@ -780,7 +780,13 @@ export default function OracleWrapped({
                       ) : null}
                     </span>
                   </div>
-                  <ResultBadge result={h.result} />
+                  {h.dateKind === 'archive' && h.drawResultStatus !== 'linked' ? (
+                    <span className="oracle-history-unlinked">ยังไม่ผูกผลรางวัล</span>
+                  ) : h.dateKind === 'current' ? (
+                    <span className="oracle-history-unlinked">รอปิดงวด</span>
+                  ) : (
+                    <ResultBadge result={h.result} />
+                  )}
                 </div>
               ))}
             </div>
