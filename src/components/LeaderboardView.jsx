@@ -1,8 +1,13 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { buildLeaderboardData } from '../utils/oracleAnalytics';
 import '../oracle.css';
 
 const MEDAL_LABELS = ['🥇', '🥈', '🥉'];
+const AWARD_PAGE_SIZE = 12;
+
+const formatAwardRank = (rank) => (
+  rank >= 1 && rank <= 3 ? MEDAL_LABELS[rank - 1] : `#${rank}`
+);
 
 export default function LeaderboardView({
   selections,
@@ -12,6 +17,9 @@ export default function LeaderboardView({
   onOpenOracle,
 }) {
   const [searchTerm, setSearchTerm] = useState('');
+  const [activeAwardId, setActiveAwardId] = useState('');
+  const [awardSearchTerm, setAwardSearchTerm] = useState('');
+  const [awardPage, setAwardPage] = useState(0);
 
   const board = useMemo(
     () => buildLeaderboardData(selections, archives, drawResults),
@@ -22,14 +30,71 @@ export default function LeaderboardView({
     const q = searchTerm.trim().toUpperCase();
     if (!q) return board.rankings;
     return board.rankings.filter(
-      (r) =>
-        r.emp.id.includes(q) ||
-        r.archetype.thTitle.includes(searchTerm.trim()) ||
-        r.signature.num.includes(q)
+      (player) =>
+        player.emp.id.includes(q) ||
+        player.personalTitle.toUpperCase().includes(q) ||
+        player.archetype.thTitle.includes(searchTerm.trim()) ||
+        player.signature.num.includes(q)
     );
   }, [board.rankings, searchTerm]);
 
+  const rankByCode = useMemo(
+    () => new Map(board.rankings.map((player, index) => [player.emp.id, index + 1])),
+    [board.rankings]
+  );
+
   const podium = board.rankings.slice(0, 3);
+  const activeAward = board.awards.find((award) => award.id === activeAwardId) || null;
+
+  const filteredAwardWinners = useMemo(() => {
+    if (!activeAward) return [];
+    const q = awardSearchTerm.trim().toUpperCase();
+    if (!q) return activeAward.winners;
+    return activeAward.winners.filter(
+      (winner) =>
+        winner.code.toUpperCase().includes(q) ||
+        winner.metric.toUpperCase().includes(q)
+    );
+  }, [activeAward, awardSearchTerm]);
+
+  const awardPageCount = Math.max(1, Math.ceil(filteredAwardWinners.length / AWARD_PAGE_SIZE));
+  const safeAwardPage = Math.min(awardPage, awardPageCount - 1);
+  const visibleAwardWinners = filteredAwardWinners.slice(
+    safeAwardPage * AWARD_PAGE_SIZE,
+    (safeAwardPage + 1) * AWARD_PAGE_SIZE
+  );
+
+  const openAward = (awardId) => {
+    setAwardSearchTerm('');
+    setAwardPage(0);
+    setActiveAwardId(awardId);
+  };
+
+  const closeAward = () => {
+    setActiveAwardId('');
+    setAwardSearchTerm('');
+    setAwardPage(0);
+  };
+
+  useEffect(() => {
+    if (!activeAwardId) return undefined;
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setActiveAwardId('');
+        setAwardSearchTerm('');
+        setAwardPage(0);
+      }
+    };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [activeAwardId]);
 
   return (
     <div className="oracle-shell">
@@ -80,6 +145,7 @@ export default function LeaderboardView({
                 <div className="lb-podium-medal">{MEDAL_LABELS[idx]}</div>
                 <div className="lb-podium-rank">อันดับ #{idx + 1}</div>
                 <div className="lb-podium-code">{player.emp.id}</div>
+                <div className="lb-podium-alias">{player.personalTitle}</div>
                 <div className="lb-podium-archetype">{player.archetype.thTitle}</div>
                 <div className="lb-podium-score">{player.luckPoints} คะแนน</div>
                 <div className="lb-podium-stats">
@@ -98,30 +164,47 @@ export default function LeaderboardView({
           </div>
         )}
 
-        {/* 6 Special Awards */}
-        <h2 className="lb-section-heading">🏅 รางวัลพิเศษประจำปี 2026 (จัดอันดับ Top 3)</h2>
+        {/* Special Awards: show a compact preview and open the full tied-winner register when needed. */}
+        <h2 className="lb-section-heading">🏅 รางวัลพิเศษประจำปี 2026</h2>
+        <p className="lb-awards-intro">
+          ผู้ที่มีสถิติเท่ากันตามเกณฑ์ตัดสินจะได้รับรางวัลร่วมกัน รายชื่อทั้งหมดอยู่ในพงศาวดารของแต่ละรางวัล
+        </p>
         <div className="lb-awards-grid oracle-stagger">
           {board.awards.map((award) => (
             <div key={award.id} className="lb-award-card">
               <div className="lb-award-head">
                 <span className="lb-award-icon" aria-hidden="true">{award.icon}</span>
-                <div>
+                <div className="lb-award-heading-copy">
                   <div className="lb-award-title">{award.title}</div>
                   <div className="lb-award-sub">{award.subtitle}</div>
                 </div>
               </div>
 
               {award.winners.length > 0 ? (
-                <div className="lb-award-list">
-                  {award.winners.map((w, i) => (
-                    <div key={w.code} className="lb-award-row">
-                      <span className="lb-award-rank">
-                        {MEDAL_LABELS[i]} {w.code}
-                      </span>
-                      <span className="lb-award-metric">{w.metric}</span>
-                    </div>
-                  ))}
-                </div>
+                <>
+                  <div className="lb-award-count">
+                    {award.winners.length.toLocaleString('th-TH')} ผู้ได้รับรางวัล
+                  </div>
+                  <div className="lb-award-list">
+                    {award.winners.slice(0, 3).map((winner) => (
+                      <div key={winner.code} className="lb-award-row">
+                        <span className="lb-award-rank">
+                          {formatAwardRank(winner.rank)} {winner.code}
+                        </span>
+                        <span className="lb-award-metric">{winner.metric}</span>
+                      </div>
+                    ))}
+                  </div>
+                  {award.winners.length > 3 && (
+                    <button
+                      type="button"
+                      className="lb-award-more"
+                      onClick={() => openAward(award.id)}
+                    >
+                      เปิดพงศาวดารรายชื่อทั้งหมด ({award.winners.length.toLocaleString('th-TH')}) <span aria-hidden="true">→</span>
+                    </button>
+                  )}
+                </>
               ) : (
                 <div className="lb-award-empty">{award.emptyNote}</div>
               )}
@@ -140,6 +223,7 @@ export default function LeaderboardView({
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="ค้นหารหัสพนักงาน หรือฉายา..."
+            aria-label="ค้นหารหัสพนักงานหรือฉายา"
           />
         </div>
 
@@ -149,7 +233,7 @@ export default function LeaderboardView({
               <tr>
                 <th>อันดับ</th>
                 <th>รหัสพนักงาน</th>
-                <th>สายไพ่ทาโร่</th>
+                <th>ฉายาเฉพาะบุคคล</th>
                 <th>งวด</th>
                 <th>Streak</th>
                 <th>ตรง / เฉียด / สลับ</th>
@@ -158,15 +242,18 @@ export default function LeaderboardView({
               </tr>
             </thead>
             <tbody>
-              {filteredRankings.map((player) => {
-                const realRank = board.rankings.findIndex((r) => r.emp.id === player.emp.id) + 1;
+              {filteredRankings.length > 0 ? filteredRankings.map((player) => {
+                const realRank = rankByCode.get(player.emp.id) || 0;
                 return (
                   <tr key={player.emp.id}>
                     <td style={{ fontWeight: 700, color: realRank <= 3 ? '#ffd475' : '#d6cef0' }}>
                       {realRank <= 3 ? MEDAL_LABELS[realRank - 1] : `#${realRank}`}
                     </td>
                     <td style={{ fontWeight: 600, color: '#fff6d6' }}>{player.emp.id}</td>
-                    <td>{player.archetype.thTitle}</td>
+                    <td className="lb-persona-cell">
+                      <strong className="lb-persona-title">{player.personalTitle}</strong>
+                      <span className="lb-persona-type">{player.archetype.thTitle}</span>
+                    </td>
                     <td>{player.totalRounds}</td>
                     <td>{player.maxStreak}</td>
                     <td>
@@ -186,11 +273,103 @@ export default function LeaderboardView({
                     <td style={{ fontWeight: 700, color: '#ffd475' }}>{player.luckPoints}</td>
                   </tr>
                 );
-              })}
+              }) : (
+                <tr>
+                  <td colSpan="8" className="lb-table-empty">ไม่พบจอมเวทที่ตรงกับคำค้นหา</td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>
       </section>
+
+      {activeAward && (
+        <div
+          className="lb-award-modal-backdrop"
+          role="presentation"
+          onClick={closeAward}
+        >
+          <section
+            className="lb-award-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="lb-award-dialog-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <header className="lb-award-modal-header">
+              <div>
+                <div className="lb-award-modal-kicker">STONE LOTTERY • AWARD CHRONICLE</div>
+                <h2 id="lb-award-dialog-title">
+                  <span aria-hidden="true">{activeAward.icon}</span> {activeAward.title}
+                </h2>
+                <p>{activeAward.subtitle}</p>
+                <div className="lb-award-modal-total">
+                  ผู้ได้รับรางวัลทั้งหมด {activeAward.winners.length.toLocaleString('th-TH')} คน
+                </div>
+              </div>
+              <button
+                type="button"
+                className="lb-award-modal-close"
+                onClick={closeAward}
+                aria-label="ปิดรายชื่อรางวัล"
+              >
+                ×
+              </button>
+            </header>
+
+            <div className="lb-award-modal-toolbar">
+              <input
+                type="search"
+                className="lb-search-input"
+                value={awardSearchTerm}
+                onChange={(event) => {
+                  setAwardSearchTerm(event.target.value);
+                  setAwardPage(0);
+                }}
+                placeholder="ค้นหารหัสในรายชื่อผู้ได้รับรางวัล..."
+                aria-label="ค้นหารหัสผู้ได้รับรางวัล"
+              />
+              <span>พบ {filteredAwardWinners.length.toLocaleString('th-TH')} รายชื่อ</span>
+            </div>
+
+            <div className="lb-award-modal-list">
+              {visibleAwardWinners.length > 0 ? visibleAwardWinners.map((winner) => (
+                <div className="lb-award-modal-row" key={winner.code}>
+                  <span className="lb-award-modal-rank">{formatAwardRank(winner.rank)}</span>
+                  <strong>{winner.code}</strong>
+                  <span className="lb-award-modal-metric">{winner.metric}</span>
+                </div>
+              )) : (
+                <div className="lb-award-empty lb-award-modal-empty">
+                  ไม่พบรายชื่อที่ตรงกับคำค้นหา
+                </div>
+              )}
+            </div>
+
+            {filteredAwardWinners.length > AWARD_PAGE_SIZE && (
+              <footer className="lb-award-modal-pagination">
+                <button
+                  type="button"
+                  className="oracle-pill-btn"
+                  disabled={safeAwardPage === 0}
+                  onClick={() => setAwardPage((page) => Math.max(0, page - 1))}
+                >
+                  ← ก่อนหน้า
+                </button>
+                <span>หน้า {safeAwardPage + 1} / {awardPageCount}</span>
+                <button
+                  type="button"
+                  className="oracle-pill-btn"
+                  disabled={safeAwardPage >= awardPageCount - 1}
+                  onClick={() => setAwardPage((page) => Math.min(awardPageCount - 1, page + 1))}
+                >
+                  ถัดไป →
+                </button>
+              </footer>
+            )}
+          </section>
+        </div>
+      )}
     </div>
   );
 }
