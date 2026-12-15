@@ -95,7 +95,7 @@
 - Vercel Preview ของ PR #2 รายงานสถานะ Ready ก่อน merge; local build/lint และ browser smoke test ยังไม่ได้รันใน environment นี้
 
 
-## Milestone: Leaderboard Participant Nicknames (PR in progress)
+## Milestone: Leaderboard Participant Nicknames
 
 - เพิ่มชื่อเล่นจากชีต `ชื่อ Lucky Draw ปีใหม่` โดยจับคู่ด้วยรหัสพนักงาน ไม่ใช้ลำดับแถว
 - ข้อมูลในชีตมี 45 รายชื่อ; 43 รหัสตรงกับบัญชีผู้เข้าร่วมปัจจุบัน และมีรหัส `30002`, `30180` เพิ่มเติมในแผ่นรายชื่อ แต่ไม่ได้เพิ่มสองรหัสนี้เข้า participant roster
@@ -103,4 +103,5 @@
 - ปรับช่องค้นหาให้ค้นหาด้วยชื่อเล่นหรือรหัสพนักงานได้
 - แสดงรหัสพนักงานเป็นข้อมูลรองใต้ชื่อเล่นเพื่อให้ตรวจสอบตัวบุคคลได้
 - ตรวจ static mapping: ผู้เข้าร่วมปัจจุบัน 43 รหัสมีชื่อเล่นครบ; ยังไม่ได้รัน local build/lint หรือ browser smoke test
-- การเปลี่ยนแปลงอยู่บน branch `feature/leaderboard-nicknames`; รอ Vercel Preview และ review ก่อน merge
+- รวมเข้า `main` ผ่าน PR #3 (`Add participant nicknames to Leaderboard`) ด้วย squash commit `a7028f088dc2fa7bc3c61467659c0440a62c8bce`
+- Vercel Preview ของ PR #3 รายงานสถานะ Ready ก่อน merge; local build/lint และ browser smoke test ยังไม่ได้รันใน environment นี้
