@@ -45,6 +45,9 @@ export default function LeaderboardView({
   );
 
   const podium = board.rankings.slice(0, 3);
+  const numberStyleAwardIds = ['loyal', 'explorer'];
+  const numberStyleAwards = board.awards.filter((award) => numberStyleAwardIds.includes(award.id));
+  const otherAwards = board.awards.filter((award) => !numberStyleAwardIds.includes(award.id));
   const activeAward = board.awards.find((award) => award.id === activeAwardId) || null;
 
   const filteredAwardWinners = useMemo(() => {
@@ -77,6 +80,51 @@ export default function LeaderboardView({
     setAwardSearchTerm('');
     setAwardPage(0);
   };
+
+  const renderAwardCard = (award) => (
+    <div key={award.id} className={`lb-award-card ${numberStyleAwardIds.includes(award.id) ? 'lb-award-card-compare' : ''}`}>
+      <div className="lb-award-head">
+        <span className="lb-award-icon" aria-hidden="true">{award.icon}</span>
+        <div className="lb-award-heading-copy">
+          <div className="lb-award-title">{award.title}</div>
+          <div className="lb-award-sub">{award.subtitle}</div>
+        </div>
+      </div>
+
+      {award.winners.length > 0 ? (
+        <>
+          <div className="lb-award-count">
+            {award.winners.length.toLocaleString('th-TH')} ผู้ได้รับรางวัล
+          </div>
+          <div className="lb-award-list">
+            {award.winners.slice(0, 3).map((winner) => (
+              <div key={winner.code} className="lb-award-row">
+                <span className="lb-award-person">
+                  <span className="lb-award-rank">{formatAwardRank(winner.rank)}</span>
+                  <span className="lb-award-person-copy">
+                    <strong>{getParticipantNickname(winner.code) || winner.code}</strong>
+                    <small>รหัส {winner.code}</small>
+                  </span>
+                </span>
+                <span className="lb-award-metric">{winner.metric}</span>
+              </div>
+            ))}
+          </div>
+          {award.winners.length > 3 && (
+            <button
+              type="button"
+              className="lb-award-more"
+              onClick={() => openAward(award.id)}
+            >
+              เปิดพงศาวดารรายชื่อทั้งหมด ({award.winners.length.toLocaleString('th-TH')}) <span aria-hidden="true">→</span>
+            </button>
+          )}
+        </>
+      ) : (
+        <div className="lb-award-empty">{award.emptyNote}</div>
+      )}
+    </div>
+  );
 
   useEffect(() => {
     if (!activeAwardId) return undefined;
@@ -172,50 +220,16 @@ export default function LeaderboardView({
           ผู้ที่ได้สถิติเท่ากันจะได้รับรางวัลร่วมกัน
         </p>
         <div className="lb-awards-grid oracle-stagger">
-          {board.awards.map((award) => (
-            <div key={award.id} className="lb-award-card">
-              <div className="lb-award-head">
-                <span className="lb-award-icon" aria-hidden="true">{award.icon}</span>
-                <div className="lb-award-heading-copy">
-                  <div className="lb-award-title">{award.title}</div>
-                  <div className="lb-award-sub">{award.subtitle}</div>
-                </div>
-              </div>
-
-              {award.winners.length > 0 ? (
-                <>
-                  <div className="lb-award-count">
-                    {award.winners.length.toLocaleString('th-TH')} ผู้ได้รับรางวัล
-                  </div>
-                  <div className="lb-award-list">
-                    {award.winners.slice(0, 3).map((winner) => (
-                      <div key={winner.code} className="lb-award-row">
-                        <span className="lb-award-person">
-                          <span className="lb-award-rank">{formatAwardRank(winner.rank)}</span>
-                          <span className="lb-award-person-copy">
-                            <strong>{getParticipantNickname(winner.code) || winner.code}</strong>
-                            <small>รหัส {winner.code}</small>
-                          </span>
-                        </span>
-                        <span className="lb-award-metric">{winner.metric}</span>
-                      </div>
-                    ))}
-                  </div>
-                  {award.winners.length > 3 && (
-                    <button
-                      type="button"
-                      className="lb-award-more"
-                      onClick={() => openAward(award.id)}
-                    >
-                      เปิดพงศาวดารรายชื่อทั้งหมด ({award.winners.length.toLocaleString('th-TH')}) <span aria-hidden="true">→</span>
-                    </button>
-                  )}
-                </>
-              ) : (
-                <div className="lb-award-empty">{award.emptyNote}</div>
-              )}
+          {otherAwards.map((award) => renderAwardCard(award))}
+          <section className="lb-award-pair" aria-label="เปรียบเทียบสไตล์การเลือกเลข">
+            <div className="lb-award-pair-heading">
+              <h3>เปรียบเทียบสไตล์การเลือกเลข</h3>
+              <p>สองแนวทางตรงข้ามกัน: เลือกเลขเดิมซ้ำ หรือเปลี่ยนเลขให้หลากหลาย</p>
             </div>
-          ))}
+            <div className="lb-award-pair-grid">
+              {numberStyleAwards.map((award) => renderAwardCard(award))}
+            </div>
+          </section>
         </div>
 
         {/* Full Ranking Table */}
