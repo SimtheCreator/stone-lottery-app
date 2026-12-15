@@ -573,7 +573,6 @@ function buildPersonalTitle(stats) {
     alchemist: 'นักแปรธาตุสนธยา',
   };
   const {
-    emp,
     archetypeKey,
     hasRepeats,
     signature,
@@ -598,16 +597,16 @@ function buildPersonalTitle(stats) {
   }
 
   let patternMark;
-  if (evenPct >= 60) patternMark = `พลังเลขคู่ ${evenPct}%`;
-  else if (oddPct >= 60) patternMark = `พลังเลขคี่ ${oddPct}%`;
-  else if (highCount > lowCount) patternMark = `เอนเอียงเลขสูง ${highCount} งวด`;
-  else if (lowCount > highCount) patternMark = `เอนเอียงเลขต้น ${lowCount} งวด`;
+  if (evenPct >= 60) patternMark = `เลือกเลขคู่ ${evenPct}%`;
+  else if (oddPct >= 60) patternMark = `เลือกเลขคี่ ${oddPct}%`;
+  else if (highCount > lowCount) patternMark = `เลือกเลข 50–99 ${highCount} งวด`;
+  else if (lowCount > highCount) patternMark = `เลือกเลข 00–49 ${lowCount} งวด`;
   else if (doublesCount > 0) patternMark = `พบเลขเบิ้ล ${doublesCount} ครั้ง`;
-  else patternMark = `เลือกเลขสมดุล ${firstPick}–${latestPick}`;
+  else patternMark = `เลขคู่ ${evenPct}% · เลขคี่ ${oddPct}%`;
 
   // The personal behavior marks are based on the player's own selection trail.
-  // The employee code is appended as a unique rune so no two participants share a title.
-  return `${roleByArchetype[archetypeKey] || 'จอมเวท'} • ${behaviorMark} • ${patternMark} • ตรา ${emp.id}`;
+  // Employee identity is displayed separately in the leaderboard.
+  return `${roleByArchetype[archetypeKey] || 'จอมเวท'} • ${behaviorMark} • ${patternMark}`;
 }
 
 function selectTopAwardWinners(candidates, { compare, tieKey, metric }) {
@@ -702,7 +701,7 @@ export function buildLeaderboardData(selections = {}, archives = [], drawResults
         p.nearCount,
         p.swappedCount,
       ].join(':'),
-      metric: (p) => `เฉียด ${p.nearCount} • สลับหลัก ${p.swappedCount} • หลักหน่วยตรง ${p.tailCount}`,
+      metric: (p) => `เฉียด ${p.nearCount} • สลับหลัก ${p.swappedCount} • เลขท้ายตรง ${p.tailCount} รอบ`,
     }
   );
 
@@ -743,9 +742,9 @@ export function buildLeaderboardData(selections = {}, archives = [], drawResults
       id: 'heartbreak',
       icon: '💔',
       title: 'ใกล้ผลรางวัลที่สุด',
-      subtitle: 'ได้จากเลขที่เฉียด กลับหลัก หรือเลขหลักหน่วยตรงกับผลรางวัล',
+      subtitle: 'ได้จากเลขที่เฉียด กลับหลัก หรือเลขท้ายตรงกับผลรางวัล',
       winners: topHeartbreak,
-      emptyNote: hasDrawResults ? 'ยังไม่มีเลขเฉียด สลับหลัก หรือหลักหน่วยตรงในผลที่บันทึก' : 'รอเชื่อมผลรางวัลที่ประกาศแล้ว',
+      emptyNote: hasDrawResults ? 'ยังไม่มีเลขเฉียด สลับหลัก หรือเลขท้ายตรงในผลที่บันทึก' : 'รอเชื่อมผลรางวัลที่ประกาศแล้ว',
     },
     {
       id: 'precision',

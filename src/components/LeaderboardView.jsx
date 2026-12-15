@@ -35,7 +35,6 @@ export default function LeaderboardView({
         player.emp.id.includes(q) ||
         getParticipantNickname(player.emp.id).toUpperCase().includes(q) ||
         player.personalTitle.toUpperCase().includes(q) ||
-        player.archetype.thTitle.includes(searchTerm.trim()) ||
         player.signature.num.includes(q)
     );
   }, [board.rankings, searchTerm]);
@@ -150,12 +149,11 @@ export default function LeaderboardView({
                 <div className="lb-podium-code">{getParticipantNickname(player.emp.id) || player.emp.id}</div>
                 <div className="lb-podium-employee-id">รหัส {player.emp.id}</div>
                 <div className="lb-podium-alias">{player.personalTitle}</div>
-                <div className="lb-podium-archetype">{player.archetype.thTitle}</div>
-                <div className="lb-podium-score">{player.luckPoints} คะแนน</div>
+                <div className="lb-podium-score">คะแนนอันดับ {player.luckPoints}</div>
                 <div className="lb-podium-stats">
                   <span>{player.totalRounds} งวด</span>
                   <span>•</span>
-                  <span>Streak {player.maxStreak}</span>
+                  <span>ต่อเนื่องสูงสุด {player.maxStreak} งวด</span>
                   {board.hasDrawResults && (
                     <>
                       <span>•</span>
@@ -222,9 +220,18 @@ export default function LeaderboardView({
 
         {/* Full Ranking Table */}
         <div className="lb-table-header">
-          <h2 className="lb-section-heading" style={{ margin: 0 }}>
-            📜 ตารางอันดับรวมทั้งหมด ({filteredRankings.length} คน)
-          </h2>
+          <div className="lb-table-heading-copy">
+            <h2 className="lb-section-heading" style={{ margin: 0 }}>
+              📜 ตารางอันดับรวมทั้งหมด ({filteredRankings.length} คน)
+            </h2>
+            <details className="lb-score-help">
+              <summary>คะแนนอันดับคิดจากอะไร?</summary>
+              <div className="lb-score-help-content">
+                ตรงเป๊ะ 35 คะแนน/ครั้ง · เฉียด 14 · สลับหลัก 12 · เลขท้ายตรง 4 · เข้าร่วม 3 คะแนน/งวด · ต่อเนื่องสูงสุด 2 คะแนน/งวด
+                <p>ใช้คะแนนนี้เพื่อเรียงอันดับจากผลการเลือกเลขและการเข้าร่วมกิจกรรม ไม่ใช่เปอร์เซ็นต์หรือโอกาสถูกรางวัล</p>
+              </div>
+            </details>
+          </div>
           <input
             type="text"
             className="lb-search-input"
@@ -242,11 +249,11 @@ export default function LeaderboardView({
                 <th>อันดับ</th>
                 <th>ชื่อเล่น / รหัสพนักงาน</th>
                 <th>ฉายาเฉพาะบุคคล</th>
-                <th>งวด</th>
-                <th>Streak</th>
+                <th>งวดที่ร่วม</th>
+                <th>ต่อเนื่องสูงสุด</th>
                 <th>ผลรางวัล</th>
                 <th>เลขเด่น</th>
-                <th>คะแนนรวม</th>
+                <th>คะแนนอันดับ</th>
               </tr>
             </thead>
             <tbody>
@@ -263,14 +270,13 @@ export default function LeaderboardView({
                     </td>
                     <td className="lb-persona-cell">
                       <strong className="lb-persona-title">{player.personalTitle}</strong>
-                      <span className="lb-persona-type">{player.archetype.thTitle}</span>
                     </td>
                     <td>{player.totalRounds}</td>
                     <td>{player.maxStreak}</td>
                     <td>
                       {board.hasDrawResults ? (
                         <span>
-                          ตรง {player.exactCount} · เฉียด {player.nearCount} · กลับหลัก {player.swappedCount} · หน่วยตรง {player.tailCount}
+                          ตรง {player.exactCount} · เฉียด {player.nearCount} · กลับหลัก {player.swappedCount} · เลขท้ายตรง {player.tailCount} รอบ
                         </span>
                       ) : (
                         <span style={{ color: '#b9aee0' }}>—</span>
