@@ -83,7 +83,7 @@
 - ข้อจำกัดการตรวจ: environment นี้ไม่สามารถ clone repository เพื่อรัน `npm run build` หรือ ESLint ในเครื่องได้ จึงยังไม่ได้ยืนยัน local Build/Lint และ responsive browser smoke test
 
 
-## Milestone: Exclude IL201 Test Account (PR in progress)
+## Milestone: Exclude IL201 Test Account
 
 - นำ `IL201` ออกจากบัญชีผู้เข้าร่วมจริง เพื่อไม่ให้นับเป็นพนักงานในจำนวนผู้เข้าร่วม
 - เพิ่มรายการรหัสทดลองที่ยกเว้นอย่างชัดเจน และกรองออกจากข้อมูลผู้เข้าร่วมก่อนคำนวณ Leaderboard/รางวัล
@@ -91,5 +91,5 @@
 - ปรับคำอธิบายรางวัลให้เป็นภาษาตรงไปตรงมา และเปลี่ยนคำว่า “ท้าย” เป็น “เลขหลักหน่วยตรง” ในสถิติผลรางวัล
 - ปรับหัวตารางผลการจับคู่ให้แสดงครบทั้งเลขตรง เฉียด กลับหลัก และเลขหลักหน่วยตรง
 - เก็บประวัติเดิมใน Firestore ไว้ ไม่ลบ archive หรือข้อมูลย้อนหลัง เพียงไม่นำมาคิดในสถิติทางการ
-- การเปลี่ยนแปลงอยู่บน branch `fix/leaderboard-exclude-il201`; ยังไม่ merge เข้า `main`
-- ตรวจโครงสร้างการเปลี่ยนแปลงแบบ static แล้ว; ยังต้องให้ Vercel Preview build และทดสอบหน้าเว็บก่อน merge
+- รวมเข้า `main` ผ่าน PR #2 (`Exclude IL201 test account and clarify leaderboard awards`) ด้วย squash commit `a42b223490b804933f9d87323fce0dd0b75e4815`
+- Vercel Preview ของ PR #2 รายงานสถานะ Ready ก่อน merge; local build/lint และ browser smoke test ยังไม่ได้รันใน environment นี้
