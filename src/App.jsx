@@ -496,8 +496,6 @@ function DrawResultPanel({ results, archives, onSave }) {
     setEditingResultDate(result.drawDate);
   };
 
-  const handleCancelEdit = resetForm;
-
   const resetForm = () => {
     setDrawDate(getTodayDateInput());
     setTwoDigit('');
@@ -506,6 +504,8 @@ function DrawResultPanel({ results, archives, onSave }) {
     setArchiveId('');
     setEditingResultDate('');
   };
+
+  const handleCancelEdit = resetForm;
 
   const handleSubmit = async (event) => {
     event.preventDefault();
