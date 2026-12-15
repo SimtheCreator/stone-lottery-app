@@ -1,9 +1,7 @@
 import admin from 'firebase-admin';
 
 const RESULTS_COLLECTION = 'draw_results';
-const SELECTIONS_COLLECTION = 'selections';
 const ARCHIVES_COLLECTION = 'round_archives';
-const MATCH_WINDOW_MS = 14 * 24 * 60 * 60 * 1000;
 const EXCLUDED_PARTICIPANT_CODES = new Set(['IL201']);
 
 let firestoreDb;
@@ -69,30 +67,17 @@ const normalizeResult = (document) => {
     id: document.id,
     drawDate: data.drawDate || document.id,
     twoDigit: data.twoDigit || '',
+    archiveId: data.archiveId || '',
+    archiveStatus: data.archiveStatus || (data.archiveId ? 'linked' : 'unlinked'),
     firstPrize: data.firstPrize || '',
     note: data.note || '',
-    matchedCount: data.matchedCount || 0,
-    claimedCount: data.claimedCount || 0,
-    matchedParticipants: data.matchedParticipants || [],
+    matchedCount: Number.isFinite(data.matchedCount) ? data.matchedCount : null,
+    claimedCount: Number.isFinite(data.claimedCount) ? data.claimedCount : null,
+    matchedParticipants: Array.isArray(data.matchedParticipants) ? data.matchedParticipants : [],
     createdAt: timestampToIso(data.createdAt),
     updatedAt: timestampToIso(data.updatedAt),
   };
 };
-
-const toMillis = (value) => {
-  if (!value) return 0;
-  if (typeof value.toMillis === 'function') return value.toMillis();
-  if (value instanceof Date) return value.getTime();
-  if (typeof value === 'number') return value;
-  const parsed = new Date(value).getTime();
-  return Number.isNaN(parsed) ? 0 : parsed;
-};
-
-const drawDateToMillis = (drawDate) => (
-  /^\d{4}-\d{2}-\d{2}$/.test(String(drawDate || ''))
-    ? new Date(`${drawDate}T16:00:00+07:00`).getTime()
-    : 0
-);
 
 const getOfficialArchiveParticipants = (archive) => (
   (archive?.participants || [])
@@ -107,78 +92,61 @@ const getOfficialArchiveParticipants = (archive) => (
     }))
 );
 
-const matchResultsToArchives = (results, archives) => {
-  const pairs = [];
-  results.forEach((result, resultIndex) => {
-    const drawMs = drawDateToMillis(result.drawDate);
-    if (!drawMs || !/^\d{2}$/.test(String(result.twoDigit || ''))) return;
-
-    archives.forEach((archive, archiveIndex) => {
-      const archiveMs = toMillis(archive.createdAt);
-      if (!archiveMs) return;
-      const distanceMs = Math.abs(drawMs - archiveMs);
-      if (distanceMs <= MATCH_WINDOW_MS) {
-        pairs.push({
-          resultIndex,
-          archiveIndex,
-          distanceMs,
-          archiveAfterDraw: archiveMs >= drawMs,
-        });
-      }
-    });
+const enrichResultsFromExplicitArchives = (results, archives) => {
+  const archivesById = new Map(archives.map((archive) => [archive.id, archive]));
+  const archiveUseCounts = new Map();
+  results.forEach((result) => {
+    if (result.archiveId) {
+      archiveUseCounts.set(result.archiveId, (archiveUseCounts.get(result.archiveId) || 0) + 1);
+    }
   });
 
-  // Allocate the closest date pairs first so an older nearby archive cannot
-  // consume a result that is much closer to a later archive.
-  pairs.sort((a, b) =>
-    a.distanceMs - b.distanceMs ||
-    Number(b.archiveAfterDraw) - Number(a.archiveAfterDraw) ||
-    a.resultIndex - b.resultIndex ||
-    a.archiveIndex - b.archiveIndex
-  );
+  return results.map((result) => {
+    if (!result.archiveId) {
+      return {
+        ...result,
+        archiveStatus: 'unlinked',
+        matchedCount: null,
+        claimedCount: null,
+        matchedParticipants: [],
+      };
+    }
 
-  const archiveByResult = new Map();
-  const usedArchives = new Set();
-  const usedResults = new Set();
-  pairs.forEach((pair) => {
-    if (usedResults.has(pair.resultIndex) || usedArchives.has(pair.archiveIndex)) return;
-    archiveByResult.set(pair.resultIndex, archives[pair.archiveIndex]);
-    usedResults.add(pair.resultIndex);
-    usedArchives.add(pair.archiveIndex);
-  });
-  return archiveByResult;
-};
+    if ((archiveUseCounts.get(result.archiveId) || 0) > 1) {
+      return {
+        ...result,
+        archiveStatus: 'duplicate-link',
+        matchedCount: null,
+        claimedCount: null,
+        matchedParticipants: [],
+      };
+    }
 
-const applyArchiveMatches = (results, archives) => {
-  const matchedArchives = matchResultsToArchives(results, archives);
-  return results.map((result, index) => {
-    const archive = matchedArchives.get(index);
-    if (!archive) return result;
+    const archive = archivesById.get(result.archiveId);
+    if (!archive) {
+      return {
+        ...result,
+        archiveStatus: 'missing-archive',
+        matchedCount: null,
+        claimedCount: null,
+        matchedParticipants: [],
+      };
+    }
 
     const participants = getOfficialArchiveParticipants(archive);
+    const winningNumber = String(result.twoDigit || '').padStart(2, '0');
     const matchedParticipants = participants
-      .filter((participant) => participant.number === String(result.twoDigit).padStart(2, '0'))
+      .filter((participant) => participant.number === winningNumber)
       .sort((a, b) => a.name.localeCompare(b.name));
 
     return {
       ...result,
-      claimedCount: participants.length,
+      archiveStatus: 'linked',
       matchedCount: matchedParticipants.length,
+      claimedCount: participants.length,
       matchedParticipants,
     };
   });
-};
-
-const readCurrentSelections = async (db) => {
-  const snapshot = await db.collection(SELECTIONS_COLLECTION).get();
-  return snapshot.docs
-    .map((document) => ({
-      id: document.id,
-      name: document.data().name || '',
-      number: document.data().number || document.id,
-      timestamp: timestampToIso(document.data().timestamp),
-    }))
-    .filter((selection) => String(selection.name).trim().toUpperCase() !== 'IL201');
 };
 
 export default async function handler(req, res) {
@@ -207,13 +175,15 @@ export default async function handler(req, res) {
         id: document.id,
         ...document.data(),
       }));
-      const enrichedResults = applyArchiveMatches(rawResults, archives);
+      const enrichedResults = enrichResultsFromExplicitArchives(rawResults, archives);
       const results = enrichedResults.map((normalized) => {
         if (!isPublicSummary) return normalized;
         return {
           id: normalized.id,
           drawDate: normalized.drawDate,
           twoDigit: normalized.twoDigit,
+          archiveId: normalized.archiveId,
+          archiveStatus: normalized.archiveStatus,
           firstPrize: normalized.firstPrize,
           note: normalized.note,
         };
@@ -242,54 +212,50 @@ export default async function handler(req, res) {
     const twoDigit = normalizeText(body.twoDigit, 2);
     const firstPrize = normalizeText(body.firstPrize, 6);
     const note = normalizeText(body.note, 200);
+    const archiveId = normalizeText(body.archiveId, 160);
 
-    if (!isValidDrawDate(drawDate) || !isValidTwoDigit(twoDigit) || !isValidFirstPrize(firstPrize)) {
-      return res.status(400).json({ error: 'Invalid draw result' });
+    if (!isValidDrawDate(drawDate) || !isValidTwoDigit(twoDigit) || !isValidFirstPrize(firstPrize) || !archiveId) {
+      return res.status(400).json({ error: 'Draw date, two-digit result, and archive selection are required' });
     }
 
     const resultRef = db.collection(RESULTS_COLLECTION).doc(drawDate);
-    const existing = await resultRef.get();
-    const [archiveSnapshot, existingResultsSnapshot] = await Promise.all([
-      db.collection(ARCHIVES_COLLECTION).get(),
+    const [existing, archiveSnapshot, existingResultsSnapshot] = await Promise.all([
+      resultRef.get(),
+      db.collection(ARCHIVES_COLLECTION).doc(archiveId).get(),
       db.collection(RESULTS_COLLECTION).get(),
     ]);
-    const archives = archiveSnapshot.docs.map((document) => ({
-      id: document.id,
-      ...document.data(),
-    }));
-    const resultsForMatching = existingResultsSnapshot.docs
-      .map(normalizeResult)
-      .filter((result) => result.drawDate !== drawDate);
-    resultsForMatching.push({ drawDate, twoDigit });
-    const enrichedResultsForMatching = applyArchiveMatches(resultsForMatching, archives);
-    const archivedResult = enrichedResultsForMatching.find((result) => result.drawDate === drawDate);
 
-    const currentSelections = archivedResult
-      ? []
-      : await readCurrentSelections(db);
-    const matchedParticipants = archivedResult
-      ? archivedResult.matchedParticipants
-      : currentSelections
-        .filter((selection) => String(selection.number).padStart(2, '0') === twoDigit)
-        .map((selection) => ({
-          name: selection.name,
-          number: String(selection.number).padStart(2, '0'),
-          timestamp: selection.timestamp,
-        }))
-        .sort((a, b) => String(a.name).localeCompare(String(b.name)));
-    const claimedCount = archivedResult
-      ? archivedResult.claimedCount
-      : currentSelections.length;
+    if (!archiveSnapshot.exists) {
+      return res.status(400).json({ error: 'Selected archive does not exist' });
+    }
+
+    const duplicateArchiveResult = existingResultsSnapshot.docs.find((document) => (
+      document.id !== drawDate && document.data().archiveId === archiveId
+    ));
+    if (duplicateArchiveResult) {
+      return res.status(409).json({
+        error: 'Archive already linked to another draw result',
+        existingDrawDate: duplicateArchiveResult.data().drawDate || duplicateArchiveResult.id,
+      });
+    }
+
+    const archive = { id: archiveSnapshot.id, ...archiveSnapshot.data() };
+    const participants = getOfficialArchiveParticipants(archive);
+    const matchedParticipants = participants
+      .filter((participant) => participant.number === twoDigit)
+      .sort((a, b) => a.name.localeCompare(b.name));
 
     await resultRef.set({
       drawDate,
       twoDigit,
+      archiveId,
+      archiveStatus: 'linked',
       firstPrize,
       note,
       matchedCount: matchedParticipants.length,
-      claimedCount,
+      claimedCount: participants.length,
       matchedParticipants,
-      source: archivedResult ? 'manual-admin-archive' : 'manual-admin',
+      source: 'manual-admin-explicit-archive',
       createdAt: existing.exists ? existing.data().createdAt || admin.firestore.FieldValue.serverTimestamp() : admin.firestore.FieldValue.serverTimestamp(),
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
     }, { merge: true });
@@ -297,7 +263,13 @@ export default async function handler(req, res) {
     const saved = await resultRef.get();
     return res.status(200).json({
       ok: true,
-      result: normalizeResult(saved),
+      result: {
+        ...normalizeResult(saved),
+        archiveStatus: 'linked',
+        matchedCount: matchedParticipants.length,
+        claimedCount: participants.length,
+        matchedParticipants,
+      },
     });
   } catch (error) {
     console.error('Draw results error', error);

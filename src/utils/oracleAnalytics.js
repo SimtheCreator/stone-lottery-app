@@ -155,51 +155,29 @@ export function buildRoundsFromFirebase(selections = {}, archives = [], drawResu
     });
   }
 
-  // Match every archive/result pair globally by closest date. A greedy
-  // round-by-round scan can let an earlier archive consume a result that
-  // belongs much more closely to a later archive (e.g. Oct 28 stealing Nov 1).
-  const availableResults = [...drawResults]
-    .filter((r) => r?.drawDate && /^\d{2}$/.test(String(r.twoDigit || '')))
-    .map((r, resultIndex) => ({
-      ...r,
-      resultIndex,
-      drawMs: new Date(`${r.drawDate}T16:00:00+07:00`).getTime(),
-    }));
+  // Historical draw results count only when an admin explicitly links them
+  // to this exact archive ID. Date proximity is not reliable proof of a round.
+  const resultsByArchiveId = new Map();
+  const duplicateArchiveLinks = new Set();
 
-  const candidatePairs = [];
-  rounds.forEach((round, roundIndex) => {
-    if (round.isCurrent || !round.createdAtMs) return;
-    availableResults.forEach((result) => {
-      const distanceMs = Math.abs(result.drawMs - round.createdAtMs);
-      if (distanceMs <= 14 * 24 * 60 * 60 * 1000) {
-        candidatePairs.push({
-          roundIndex,
-          resultIndex: result.resultIndex,
-          distanceMs,
-          archiveAfterDraw: round.createdAtMs >= result.drawMs,
-          result,
-        });
-      }
-    });
+  [...drawResults].forEach((result) => {
+    const archiveId = String(result?.archiveId || '').trim();
+    if (!archiveId || !/^\d{2}$/.test(String(result.twoDigit || ''))) return;
+    if (result.archiveStatus === 'unlinked' || result.archiveStatus === 'missing-archive' || result.archiveStatus === 'duplicate-link') return;
+    if (resultsByArchiveId.has(archiveId)) {
+      duplicateArchiveLinks.add(archiveId);
+      resultsByArchiveId.delete(archiveId);
+      return;
+    }
+    if (!duplicateArchiveLinks.has(archiveId)) {
+      resultsByArchiveId.set(archiveId, result);
+    }
   });
 
-  candidatePairs.sort((a, b) =>
-    a.distanceMs - b.distanceMs ||
-    Number(b.archiveAfterDraw) - Number(a.archiveAfterDraw) ||
-    a.roundIndex - b.roundIndex ||
-    a.resultIndex - b.resultIndex
-  );
-
-  const matchedResultsByRound = new Map();
-  const usedResultIndexes = new Set();
-  candidatePairs.forEach((pair) => {
-    if (matchedResultsByRound.has(pair.roundIndex) || usedResultIndexes.has(pair.resultIndex)) return;
-    matchedResultsByRound.set(pair.roundIndex, pair.result);
-    usedResultIndexes.add(pair.resultIndex);
-  });
-
-  return rounds.map((round, roundIndex) => {
-    const matchedResult = matchedResultsByRound.get(roundIndex);
+  return rounds.map((round) => {
+    const matchedResult = round.isCurrent || duplicateArchiveLinks.has(round.id)
+      ? null
+      : resultsByArchiveId.get(round.id);
     const timeMeta = formatThaiTime(round.createdAtMs);
     return {
       ...round,
@@ -207,6 +185,7 @@ export function buildRoundsFromFirebase(selections = {}, archives = [], drawResu
         ? 'งวดปัจจุบัน (กำลังเปิด)'
         : matchedResult?.drawDate || timeMeta.date,
       winning: matchedResult ? String(matchedResult.twoDigit).padStart(2, '0') : null,
+      drawResultStatus: round.isCurrent ? 'current' : matchedResult ? 'linked' : 'unlinked',
     };
   });
 }

@@ -3294,3 +3294,113 @@ body::after {
 .header-oracle-btn.active::before {
     display: none;
 }
+
+
+/* Explicit draw-result to archive linking in Admin */
+.draw-result-form {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.draw-result-form select {
+  width: 100%;
+  min-height: 42px;
+  border: 1px solid rgba(255, 212, 117, 0.24);
+  border-radius: 10px;
+  background: rgba(5, 3, 18, 0.58);
+  color: #fff4ce;
+  padding: 8px 10px;
+}
+
+.draw-result-form select:focus {
+  outline: none;
+  border-color: rgba(255, 212, 117, 0.62);
+  box-shadow: 0 0 0 3px rgba(255, 212, 117, 0.1);
+}
+
+.draw-result-archive-select {
+  grid-column: span 2;
+}
+
+.draw-result-archive-preview,
+.draw-result-archive-hint {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 212, 117, 0.2);
+  border-radius: 10px;
+  background: rgba(31, 13, 73, 0.42);
+  color: #d9cef3;
+  font-size: 0.82rem;
+}
+
+.draw-result-archive-preview {
+  display: grid;
+  gap: 5px;
+}
+
+.draw-result-archive-preview strong {
+  color: #fff0bd;
+}
+
+.draw-result-archive-preview p {
+  margin: 0;
+  color: #ffe2a2;
+  font-weight: 700;
+}
+
+.draw-result-archive-hint {
+  color: #c5bce6;
+}
+
+.draw-result-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.draw-result-form-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.draw-result-unlinked {
+  color: #ffca83 !important;
+  font-weight: 800;
+}
+
+.draw-result-edit {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+@media (max-width: 900px) {
+  .draw-result-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .draw-result-archive-select {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 560px) {
+  .draw-result-form {
+    grid-template-columns: 1fr;
+  }
+
+  .draw-result-archive-select,
+  .draw-result-archive-preview,
+  .draw-result-archive-hint {
+    grid-column: 1;
+  }
+
+  .draw-result-form-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .draw-result-row {
+    grid-template-columns: 1fr;
+  }
+}
