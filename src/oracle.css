@@ -1501,3 +1501,313 @@
 .lb-table-scroll {
   overflow-x: auto;
 }
+
+
+/* Leaderboard identity, tied-award chronicle and responsive presentation */
+.lb-podium-alias {
+  color: #fff6d6;
+  font-family: 'Noto Serif Thai', 'Sarabun', Georgia, serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.55;
+  margin: 7px auto 4px;
+  max-width: 30ch;
+  overflow-wrap: anywhere;
+}
+
+.lb-podium-archetype {
+  font-size: 0.72rem;
+  opacity: 0.88;
+}
+
+.lb-awards-intro {
+  color: #c5bce6;
+  font-size: 0.82rem;
+  margin: -4px 0 14px;
+}
+
+.lb-award-heading-copy {
+  min-width: 0;
+}
+
+.lb-award-count {
+  color: var(--teal-cosmic);
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin: 2px 0 8px;
+}
+
+.lb-award-more {
+  width: 100%;
+  margin-top: 9px;
+  padding: 9px 12px;
+  border: 1px solid rgba(255, 212, 117, 0.34);
+  border-radius: 9px;
+  background: rgba(157, 78, 221, 0.13);
+  color: var(--gold-primary);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+  text-align: center;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.lb-award-more:hover {
+  background: rgba(157, 78, 221, 0.25);
+  border-color: rgba(255, 212, 117, 0.7);
+}
+
+.lb-award-more:focus-visible,
+.lb-award-modal-close:focus-visible,
+.lb-award-modal-pagination button:focus-visible {
+  outline: 2px solid var(--teal-cosmic);
+  outline-offset: 3px;
+}
+
+.lb-persona-cell {
+  min-width: 230px;
+}
+
+.lb-persona-title,
+.lb-persona-type {
+  display: block;
+}
+
+.lb-persona-title {
+  color: #fff6d6;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  max-width: 34ch;
+}
+
+.lb-persona-type {
+  color: var(--teal-cosmic);
+  font-size: 0.72rem;
+  margin-top: 3px;
+}
+
+.lb-table-empty {
+  color: #b9aee0;
+  padding: 22px !important;
+  text-align: center !important;
+}
+
+.lb-award-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(10, 4, 30, 0.84);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.lb-award-dialog {
+  width: min(100%, 680px);
+  max-height: min(88vh, 820px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgba(255, 212, 117, 0.55);
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(157, 78, 221, 0.2), transparent 40%),
+    #1d0d47;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72), 0 0 30px rgba(255, 212, 117, 0.12);
+}
+
+.lb-award-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid rgba(255, 212, 117, 0.22);
+}
+
+.lb-award-modal-kicker {
+  color: var(--teal-cosmic);
+  font-family: var(--font-mystic);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  margin-bottom: 6px;
+}
+
+.lb-award-modal-header h2 {
+  color: #fff6d6;
+  font-family: 'Noto Serif Thai', 'Sarabun', Georgia, serif;
+  font-size: 1.15rem;
+  margin: 0 0 4px;
+}
+
+.lb-award-modal-header p {
+  color: #b9aee0;
+  font-size: 0.8rem;
+  margin: 0;
+}
+
+.lb-award-modal-total {
+  color: var(--gold-primary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  margin-top: 9px;
+}
+
+.lb-award-modal-close {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(255, 212, 117, 0.34);
+  border-radius: 50%;
+  background: rgba(37, 17, 83, 0.8);
+  color: #fff6d6;
+  font: inherit;
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.lb-award-modal-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 20px;
+  border-bottom: 1px solid rgba(255, 212, 117, 0.14);
+  color: #b9aee0;
+  font-size: 0.78rem;
+}
+
+.lb-award-modal-toolbar .lb-search-input {
+  flex: 1 1 250px;
+  min-width: 0;
+}
+
+.lb-award-modal-list {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px 20px 14px;
+}
+
+.lb-award-modal-row {
+  display: grid;
+  grid-template-columns: 48px minmax(68px, 0.55fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 8px 10px;
+  border-bottom: 1px solid rgba(255, 212, 117, 0.12);
+  color: #f0ecfc;
+  font-size: 0.82rem;
+}
+
+.lb-award-modal-row:nth-child(odd) {
+  background: rgba(37, 17, 83, 0.35);
+}
+
+.lb-award-modal-rank {
+  color: var(--gold-primary);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.lb-award-modal-row strong {
+  color: #fff6d6;
+  font-family: var(--font-mystic);
+  font-size: 0.86rem;
+}
+
+.lb-award-modal-metric {
+  color: #c5bce6;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.lb-award-modal-empty {
+  padding: 22px 0;
+  text-align: center;
+}
+
+.lb-award-modal-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 20px;
+  border-top: 1px solid rgba(255, 212, 117, 0.22);
+  color: #d6cef0;
+  font-size: 0.8rem;
+}
+
+.lb-award-modal-pagination button:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.oracle-tarot-personal-title {
+  font-size: 0.77rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.oracle-personal-title {
+  font-size: clamp(1.12rem, 2.8vw, 1.72rem);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 560px) {
+  .lb-award-modal-backdrop {
+    padding: 8px;
+  }
+
+  .lb-award-dialog {
+    max-height: 92vh;
+    border-radius: 14px;
+  }
+
+  .lb-award-modal-header {
+    padding: 14px 14px 12px;
+  }
+
+  .lb-award-modal-toolbar {
+    padding: 10px 14px;
+  }
+
+  .lb-award-modal-list {
+    padding: 6px 12px 10px;
+  }
+
+  .lb-award-modal-row {
+    grid-template-columns: 36px 64px minmax(0, 1fr);
+    gap: 7px;
+    font-size: 0.75rem;
+  }
+
+  .lb-award-modal-pagination {
+    padding: 10px 12px;
+  }
+
+  .lb-award-modal-pagination .oracle-pill-btn {
+    padding: 7px 10px;
+    font-size: 0.74rem;
+  }
+
+  .lb-podium-alias {
+    font-size: 0.78rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lb-award-more {
+    transition: none;
+  }
+}
