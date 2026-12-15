@@ -449,19 +449,71 @@ function GateAdminPanel({ gateSettings, gateView, onGateUpdate }) {
   );
 }
 
-function DrawResultPanel({ results, onSave }) {
+function DrawResultPanel({ results, archives, onSave }) {
   const [drawDate, setDrawDate] = useState(getTodayDateInput);
   const [twoDigit, setTwoDigit] = useState('');
   const [firstPrize, setFirstPrize] = useState('');
   const [note, setNote] = useState('');
+  const [archiveId, setArchiveId] = useState('');
+  const [editingResultDate, setEditingResultDate] = useState('');
+
+  const sortedArchives = useMemo(
+    () => [...archives].sort((a, b) => getTimeValue(b.createdAt) - getTimeValue(a.createdAt)),
+    [archives]
+  );
+  const usedArchiveIds = useMemo(
+    () => new Set(results
+      .filter((result) => result.drawDate !== editingResultDate && result.archiveId)
+      .map((result) => result.archiveId)),
+    [results, editingResultDate]
+  );
+  const selectedArchive = sortedArchives.find((archive) => archive.id === archiveId) || null;
+  const selectedArchiveParticipants = selectedArchive?.participants || [];
+  const selectedArchiveMatches = selectedArchiveParticipants.filter((participant) => (
+    String(participant.number ?? '').replace(/\D/g, '').slice(-2).padStart(2, '0') === twoDigit &&
+    String(participant.name || '').trim().toUpperCase() !== 'IL201'
+  ));
+  const archiveLabel = (archive) => {
+    const time = getTimeValue(archive.createdAt);
+    const date = time
+      ? new Date(time).toLocaleString('th-TH', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+      : 'ไม่ทราบวันที่';
+    return `${date} · ${(archive.participants || []).filter((p) => String(p.name || '').toUpperCase() !== 'IL201').length} คน · ${String(archive.id).slice(0, 8)}`;
+  };
+
+  const handleEditResult = (result) => {
+    setDrawDate(result.drawDate);
+    setTwoDigit(result.twoDigit || '');
+    setFirstPrize(result.firstPrize || '');
+    setNote(result.note || '');
+    setArchiveId(result.archiveId || '');
+    setEditingResultDate(result.drawDate);
+  };
+
+  const handleCancelEdit = () => {
+    setDrawDate(getTodayDateInput());
+    setTwoDigit('');
+    setFirstPrize('');
+    setNote('');
+    setArchiveId('');
+    setEditingResultDate('');
+  };
 
   const handleSubmit = (event) => {
     event.preventDefault();
+    if (!archiveId) return;
     onSave({
       drawDate,
       twoDigit,
       firstPrize,
       note,
+      archiveId,
     });
   };
 
@@ -469,8 +521,8 @@ function DrawResultPanel({ results, onSave }) {
     <div className="admin-section draw-result-panel">
       <div className="draw-result-header">
         <div>
-          <div className="admin-section-title">บันทึกผลงวดรัฐบาล</div>
-          <p>กรอกหลังประกาศผล เพื่อเก็บเป็นสถิติเทียบกับศิลาที่จอมเวทเลือกในรอบนั้น</p>
+          <div className="admin-section-title">{editingResultDate ? 'แก้ไขผล / ผูก Archive' : 'บันทึกผลงวดรัฐบาล'}</div>
+          <p>ต้องเลือก Archive ที่เป็นงวดเดียวกันโดยตรง ระบบจะไม่นำวันที่ใกล้เคียงมาเดาแทน</p>
         </div>
         <span>{results.length} งวด</span>
       </div>
@@ -492,7 +544,7 @@ function DrawResultPanel({ results, onSave }) {
             inputMode="numeric"
             value={twoDigit}
             onChange={(event) => setTwoDigit(event.target.value.replace(/\D/g, '').slice(0, 2))}
-            placeholder="เช่น 37"
+            placeholder="เช่น 85"
             maxLength={2}
             required
           />
@@ -508,7 +560,7 @@ function DrawResultPanel({ results, onSave }) {
             maxLength={6}
           />
         </label>
-        <label className="draw-result-note">
+        <label>
           <span>หมายเหตุ</span>
           <input
             type="text"
@@ -518,30 +570,82 @@ function DrawResultPanel({ results, onSave }) {
             maxLength={200}
           />
         </label>
-        <button className="btn btn-primary" type="submit">
-          บันทึกผลงวด
-        </button>
+        <label className="draw-result-archive-select">
+          <span>Archive ของงวดนี้ (จำเป็น)</span>
+          <select value={archiveId} onChange={(event) => setArchiveId(event.target.value)} required>
+            <option value="">เลือก Archive ที่ตรงกับงวดนี้</option>
+            {sortedArchives.map((archive) => {
+              const isUsed = usedArchiveIds.has(archive.id);
+              return (
+                <option key={archive.id} value={archive.id} disabled={isUsed}>
+                  {archiveLabel(archive)}{isUsed ? ' · ผูกกับผลอื่นแล้ว' : ''}
+                </option>
+              );
+            })}
+          </select>
+        </label>
+        {selectedArchive ? (
+          <div className="draw-result-archive-preview">
+            <strong>ตรวจสอบก่อนบันทึก</strong>
+            <span>Archive นี้มีผู้เลือกเลข {(selectedArchive.participants || []).filter((p) => String(p.name || '').toUpperCase() !== 'IL201').length} คน</span>
+            {twoDigit.length === 2 ? (
+              selectedArchiveMatches.length ? (
+                <p>คนที่เลือก {twoDigit}: {selectedArchiveMatches.map((p) => String(p.name || '').trim().toUpperCase()).join(', ')}</p>
+              ) : (
+                <p>ไม่พบผู้เลือก {twoDigit} ใน Archive นี้</p>
+              )
+            ) : (
+              <p>กรอกเลขท้าย 2 ตัวเพื่อดูรายชื่อผู้ที่เลือกตรงกับผล</p>
+            )}
+          </div>
+        ) : (
+          <p className="draw-result-archive-hint">เลือก Archive แล้วระบบจะแสดงรายชื่อคนที่เลือกตรงกับเลขรางวัล เพื่อให้ตรวจสอบก่อนบันทึก</p>
+        )}
+        <div className="draw-result-form-actions">
+          <button className="btn btn-primary" type="submit" disabled={!archiveId || twoDigit.length !== 2}>
+            {editingResultDate ? 'บันทึกการแก้ไขและผูก Archive' : 'บันทึกผลและผูก Archive'}
+          </button>
+          {editingResultDate ? (
+            <button className="btn btn-secondary" type="button" onClick={handleCancelEdit}>
+              ยกเลิกแก้ไข
+            </button>
+          ) : null}
+        </div>
       </form>
 
       <div className="draw-result-list">
-        {results.length ? results.slice(0, 8).map((result) => (
-          <div className="draw-result-row" key={result.id || result.drawDate}>
-            <div>
-              <strong>{formatDrawDate(result.drawDate)}</strong>
-              <span>เลขท้าย 2 ตัว: {result.twoDigit}</span>
+        {results.length ? results.slice(0, 12).map((result) => {
+          const linkedArchive = sortedArchives.find((archive) => archive.id === result.archiveId);
+          const isLinked = result.archiveStatus === 'linked' && linkedArchive;
+          return (
+            <div className="draw-result-row" key={result.id || result.drawDate}>
+              <div>
+                <strong>{formatDrawDate(result.drawDate)}</strong>
+                <span>เลขท้าย 2 ตัว: {result.twoDigit}</span>
+              </div>
+              <div>
+                <small>{result.firstPrize ? `รางวัลที่ 1: ${result.firstPrize}` : 'ยังไม่ได้กรอกรางวัลที่ 1'}</small>
+                {isLinked ? (
+                  <small>ตรงเลข {result.matchedCount} จาก {result.claimedCount} คน</small>
+                ) : (
+                  <small className="draw-result-unlinked">ยังไม่ยืนยัน Archive · ไม่นำไปคำนวณสถิติ</small>
+                )}
+              </div>
+              {isLinked && result.matchedParticipants?.length ? (
+                <p>ผู้เลือกตรง: {result.matchedParticipants.map((participant) => participant.name).join(', ')}</p>
+              ) : isLinked ? (
+                <p>ไม่พบผู้เลือกเลขนี้ใน Archive ที่ยืนยัน</p>
+              ) : (
+                <p>กรุณาเลือก Archive ที่ถูกต้องก่อนนำผลไปคำนวณ</p>
+              )}
+              {isLinked ? <small>Archive: {archiveLabel(linkedArchive)}</small> : null}
+              {result.note ? <em>{result.note}</em> : null}
+              <button type="button" className="btn btn-secondary draw-result-edit" onClick={() => handleEditResult(result)}>
+                {isLinked ? 'แก้ไขการผูก Archive' : 'เลือก Archive ให้ผลนี้'}
+              </button>
             </div>
-            <div>
-              <small>{result.firstPrize ? `รางวัลที่ 1: ${result.firstPrize}` : 'ยังไม่ได้กรอกรางวัลที่ 1'}</small>
-              <small>ตรงเลข {result.matchedCount || 0} จาก {result.claimedCount || 0} จารึก</small>
-            </div>
-            {result.matchedParticipants?.length ? (
-              <p>ผู้ตรงเลข: {result.matchedParticipants.map((participant) => participant.name).join(', ')}</p>
-            ) : (
-              <p>ยังไม่มีจอมเวทตรงเลขในงวดนี้</p>
-            )}
-            {result.note ? <em>{result.note}</em> : null}
-          </div>
-        )) : (
+          );
+        }) : (
           <div className="empty-state">ยังไม่มีผลงวดที่บันทึกไว้</div>
         )}
       </div>
@@ -678,6 +782,7 @@ function AdminDashboard({ isOpen, onClose, selections, logs, archives, checkins,
 
         <DrawResultPanel
           results={drawResults}
+          archives={archives}
           onSave={onDrawResultSave}
         />
 
@@ -1636,13 +1741,14 @@ function App() {
       twoDigit: String(resultInput.twoDigit || '').replace(/\D/g, '').slice(0, 2),
       firstPrize: String(resultInput.firstPrize || '').replace(/\D/g, '').slice(0, 6),
       note: String(resultInput.note || '').trim(),
+      archiveId: String(resultInput.archiveId || '').trim(),
     };
 
-    if (!payload.drawDate || payload.twoDigit.length !== 2 || (payload.firstPrize && payload.firstPrize.length !== 6)) {
+    if (!payload.drawDate || payload.twoDigit.length !== 2 || (payload.firstPrize && payload.firstPrize.length !== 6) || !payload.archiveId) {
       showNotice({
         type: 'warning',
         title: 'บันทึกผลงวดไม่สำเร็จ',
-        message: 'กรุณาใส่วันที่งวด เลขท้าย 2 ตัว และรางวัลที่ 1 ต้องเป็น 6 หลักถ้ากรอก',
+        message: 'กรุณาเลือกวันที่งวด เลขท้าย 2 ตัว และ Archive ที่ตรงกับงวดนี้ (รางวัลที่ 1 ต้องเป็น 6 หลักถ้ากรอก)',
       });
       return;
     }
@@ -1677,7 +1783,7 @@ function App() {
         showNotice({
           type: 'warning',
           title: 'รูปแบบผลงวดไม่ถูกต้อง',
-          message: 'วันที่ต้องเป็นวันที่งวด และเลขท้ายต้องเป็น 2 หลัก',
+          message: 'กรุณาตรวจวันที่ เลขท้าย 2 ตัว และ Archive ที่เลือก',
         });
         return;
       }
