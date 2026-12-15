@@ -207,7 +207,7 @@
 - Vercel Preview ของ PR #9 รายงานสถานะ Ready ก่อน merge; Production deployment ของ commit merge กำลังตรวจสอบ
 
 
-## Milestone: Oracle Horoscope & History Clarity (PR in progress)
+## Milestone: Oracle Horoscope & History Clarity
 
 - จัดหน้า Oracle Wrapped ตอน Grand Finale ให้เป็นสัดส่วน: สรุปลายเซ็นตัวเลข/จำนวนงวดที่ร่วมแยกจากคำพยากรณ์ และแยกคำอ่านปี 2570 เป็นการงาน การเงิน ความรัก และสุขภาพ/พลังใจในกล่อง 2x2 (responsive เป็น 1 คอลัมน์บนมือถือ)
 - เขียนคำพยากรณ์ในโทนนักโหราศาสตร์ โดยโยงเนื้อหากับพฤติกรรมจากประวัติเลขจริง เช่น เลขที่เลือกซ้ำ/ความหลากหลาย เลขคู่-คี่ ช่วงเลข และเวลาที่เข้าร่วม
@@ -215,4 +215,5 @@
 - เปลี่ยนสถิติ `Streak ต่อเนื่องสูงสุด` ใน Oracle Wrapped เป็น `เลขที่ตรงหรือใกล้ผล` โดยนับจากผลรางวัลที่ผูก Archive แล้วยืนยันเท่านั้น; แกน PARTICIPATION แสดงจำนวนงวดและเปอร์เซ็นต์การเข้าร่วมแทน
 - ปรับแถวประวัติที่ไม่มีผลรางวัลผูกกับ Archive ให้ระบุ `Archive #N • บันทึก [วันที่]` และข้อความ `วันที่เก็บข้อมูล ไม่ใช่วันออกรางวัล`; สถานะเป็น `ยังไม่ผูกผลรางวัล` เพื่อไม่ให้เข้าใจว่า 27 ต.ค. เป็นวันหวยออก
 - เพิ่มสถิติ `ถูก 1 หลัก` ในหน้าสรุปผล และรวมหมวดนี้ในตัวกรองประวัติที่ตรง/ใกล้เคียง
-- อยู่บน branch `feature/oracle-forecast-and-history-clarity`; รอ Vercel Preview และ review ก่อน merge
+- รวมเข้า `main` ผ่าน PR #10 (`Turn Oracle Wrapped into a 2570 horoscope and clarify archive history`) ด้วย squash commit `a8f1a5e4fd0b5a8eb964cebec92dbe2ca275968f`
+- Vercel Preview ของ PR #10 รายงานสถานะ Ready ก่อน merge; Production deployment ของ commit merge กำลังตรวจสอบ
