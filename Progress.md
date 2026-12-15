@@ -79,5 +79,15 @@
 - ปรับระบบรางวัลให้คืนรายชื่อผู้ได้อันดับร่วมครบถ้วนเมื่อคะแนนตามเกณฑ์ตัดสินเสมอกัน
 - ปรับหน้า Leaderboard ให้แสดงตัวอย่างรางวัลและเปิดพงศาวดารรายชื่อทั้งหมดแบบค้นหาและแบ่งหน้า 12 รายชื่อ
 - รวมเข้า `main` แล้วผ่าน PR #1 (`Personalize wizard titles and expand tied award rosters`) เมื่อ 15 ธันวาคม 2026; merge commit `a998e1083934eaeadfea9c78f8efe2fc185958ed`
-- Vercel Preview ของ feature branch รายงาน Deployment completed; Production deployment ของ merge commit ยังอยู่สถานะ `pending / deploying` ในการตรวจครั้งล่าสุด
+- Vercel Production deployment ของ `main` หลัง PR #1 (commit `0e9a0cffe3ebd67e32ae86f93fb8a2491354567c`) รายงาน Deployment completed
 - ข้อจำกัดการตรวจ: environment นี้ไม่สามารถ clone repository เพื่อรัน `npm run build` หรือ ESLint ในเครื่องได้ จึงยังไม่ได้ยืนยัน local Build/Lint และ responsive browser smoke test
+
+
+## Milestone: Exclude IL201 Test Account (PR in progress)
+
+- นำ `IL201` ออกจากบัญชีผู้เข้าร่วมจริง เพื่อไม่ให้นับเป็นพนักงานในจำนวนผู้เข้าร่วม
+- เพิ่มรายการรหัสทดลองที่ยกเว้นอย่างชัดเจน และกรองออกจากข้อมูลผู้เข้าร่วมก่อนคำนวณ Leaderboard/รางวัล
+- ซ่อนรหัสทดลองนี้จากกลุ่มบัญชีที่ไม่อยู่ใน roster ใน Admin Dashboard
+- เก็บประวัติเดิมใน Firestore ไว้ ไม่ลบ archive หรือข้อมูลย้อนหลัง เพียงไม่นำมาคิดในสถิติทางการ
+- การเปลี่ยนแปลงอยู่บน branch `fix/leaderboard-exclude-il201`; ยังไม่ merge เข้า `main`
+- ตรวจโครงสร้างการเปลี่ยนแปลงแบบ static แล้ว; ยังต้องให้ Vercel Preview build และทดสอบหน้าเว็บก่อน merge
