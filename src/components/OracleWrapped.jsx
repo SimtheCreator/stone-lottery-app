@@ -124,12 +124,8 @@ function TarotFrontCard({ profile }) {
       </div>
       <div>
         <div className="oracle-tarot-en">{a.enTitle}</div>
-        <div className="oracle-tarot-th">{a.thTitle}</div>
-        <div className="oracle-tarot-tag">
-          {profile.hasRepeats
-            ? `${profile.emp.id} • เลขคู่บุญ ${profile.signature.num}`
-            : `${profile.emp.id} • เสริมดวงปีหน้า ${profile.luckyNumber2570}`}
-        </div>
+        <div className="oracle-tarot-th oracle-tarot-personal-title">{profile.personalTitle}</div>
+        <div className="oracle-tarot-tag">{a.thTitle} • {profile.auraAspect}</div>
       </div>
     </div>
   );
@@ -910,7 +906,7 @@ export default function OracleWrapped({
                   <>
                     ไพ่ของคุณคือ{' '}
                     <strong>
-                      {profile.archetype.thTitle} ({profile.archetype.enTitle})
+                      {profile.personalTitle} — ${profile.archetype.thTitle} 
                     </strong>{' '}
                     — กด &quot;ไปต่อ&quot; เพื่ออ่านคำทำนายเต็ม
                   </>
@@ -925,9 +921,9 @@ export default function OracleWrapped({
         {stage === 'story' && profile && chapter === 6 && (
           <LuxuryPanel key="ch-6" extraClass={`oracle-enter-${navDir}`}>
             <p className="oracle-eyebrow">Chapter VI • Grand Finale</p>
-            <h1 className="oracle-title">{profile.archetype.thTitle}</h1>
+            <h1 className="oracle-title oracle-personal-title">{profile.personalTitle}</h1>
             <p className="oracle-subtitle" style={{ marginBottom: '12px' }}>
-              {profile.archetype.enTitle} • {profile.archetype.element}
+              ไพ่ประจำสายเวท: {profile.archetype.thTitle} • {profile.archetype.enTitle} • {profile.archetype.element}
             </p>
             <div className="oracle-center-flex" style={{ marginBottom: '20px' }}>
               <div className="oracle-lucky-pill">
