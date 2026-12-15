@@ -233,6 +233,7 @@ function buildPersonalizedOracle(stats) {
     hasRepeats,
     repeatNumbers,
     uniqueCount,
+    uniqueRatio,
     evenPct,
     oddPct,
     doublesCount,
@@ -250,107 +251,104 @@ function buildPersonalizedOracle(stats) {
     exactCount,
     nearCount,
     swappedCount,
+    tailCount,
     archetypeKey,
   } = stats;
 
-  const pickedListPreview = history.slice(-4).map((h) => h.pick).join(', ');
+  const fullTrail = history.map((item) => item.pick);
+  const recentTrail = fullTrail.slice(-6).join(' → ');
+  const historyFingerprint = fullTrail.join('-');
 
-  // 1. Opening tailored to repeat vs non-repeat reality
-  let opening;
-  if (hasRepeats) {
-    const repeatSummary = repeatNumbers
-      .slice(0, 2)
-      .map((r) => `"${r.num}" (${r.count} งวด)`)
-      .join(' และ ');
-    opening = `ตลอด ${totalRounds} งวดที่คุณร่วมพิธี ศิลาจารึกจับสัญญาณความมั่นคงได้อย่างชัดเจน เพราะคุณปักใจเลือกเลขซ้ำอย่าง ${repeatSummary} สะท้อนตัวตนของคนที่มีหลักยึดในใจ ไม่เปลี่ยนทิศตามกระแสได้ง่ายๆ`;
-  } else if (totalRounds === 1) {
-    opening = `แม้ในบันทึกปีนี้คุณจะเพิ่งประทับเลข "${latestPick}" ไว้เป็นก้าวแรก (${totalRounds} งวด) แต่ร่องรอยตัวเลขเพียงหนึ่งเดียวนี้ก็เพียงพอให้ศิลาอ่านจังหวะพลังงานเฉพาะตัวของคุณได้แล้ว`;
+  const numberObservation = hasRepeats
+    ? `คุณกลับมาหาเลข ${signature.num} บ่อยที่สุด ${signature.count} จาก ${totalRounds} งวด${repeatNumbers.length > 1 ? ` และยังมีเลขที่วนกลับมาอีก ${repeatNumbers.slice(1, 3).map((item) => item.num).join(', ')}` : ''}.`
+    : totalRounds === 1
+      ? `ร่องรอยเริ่มต้นของคุณคือเลข ${latestPick}; ตอนนี้ยังมีข้อมูลเพียงหนึ่งงวด จึงยังไม่ควรสรุปว่าเป็นเลขประจำตัว.`
+      : `คุณเปลี่ยนเลขทุกงวด รวม ${uniqueCount} เลขไม่ซ้ำ เส้นทางล่าสุดคือ ${recentTrail}.`;
+
+  let parityObservation;
+  if (evenPct >= 60) {
+    parityObservation = `จากบันทึก ${evenPct}% เป็นเลขคู่ จึงเห็นแนวโน้มการเลือกเลขคู่มากกว่าเลขคี่.`;
+  } else if (oddPct >= 60) {
+    parityObservation = `จากบันทึก ${oddPct}% เป็นเลขคี่ จึงเห็นแนวโน้มการเลือกเลขคี่มากกว่าเลขคู่.`;
   } else {
-    opening = `ตลอด ${totalRounds} งวดที่ผ่านมา คุณไม่เคยเลือกเลขซ้ำกันเลยแม้แต่ครั้งเดียว (ใช้เลขต่างกันครบ ${uniqueCount} ตัว ตั้งแต่ ${minPick} ถึง ${maxPick} เช่น ${pickedListPreview}) บ่งบอกนิสัยคนช่างสังเกต ชอบเปิดรับสัญญาณใหม่ๆ และไม่ยอมติดกรอบเดิม`;
+    parityObservation = `การเลือกเลขคู่ ${evenPct}% และเลขคี่ ${oddPct}% ใกล้เคียงกัน เป็นรูปแบบที่ค่อนข้างสมดุล.`;
   }
 
-  // 2. Number pattern & personality trait from parity, range, doubles, and favorite tail digit
-  const patternBits = [];
-  if (evenPct >= 67) {
-    patternBits.push(
-      `คุณเทใจให้เลขคู่ถึง ${evenPct}% เผยบุคลิกรักความสมดุล คิดเป็นระบบ และชอบความลงตัวในทุกงาน`
-    );
-  } else if (oddPct >= 67) {
-    patternBits.push(
-      `คุณเอนเอียงไปทางเลขคี่ถึง ${oddPct}% สะท้อนสัญชาตญาณไว กล้าตัดสินใจฉับพลัน และมักเชื่อความรู้สึกแรกก่อนใคร`
-    );
+  let rangeObservation;
+  if (highCount > lowCount) {
+    rangeObservation = `คุณเลือกช่วงเลขสูง 50–99 จำนวน ${highCount} งวด เทียบกับช่วง 00–49 จำนวน ${lowCount} งวด.`;
+  } else if (lowCount > highCount) {
+    rangeObservation = `คุณเลือกช่วงเลขต้นกระดาน 00–49 จำนวน ${lowCount} งวด มากกว่าช่วง 50–99 ที่มี ${highCount} งวด.`;
   } else {
-    patternBits.push(
-      `สัดส่วนเลขคู่ (${evenPct}%) และเลขคี่ (${oddPct}%) ของคุณสมดุลกันอย่างน่าทึ่ง แสดงถึงคนปรับตัวเก่ง ใช้ทั้งเหตุผลและลางสังหรณ์ควบคู่กัน`
-    );
+    rangeObservation = `คุณกระจายการเลือกเท่ากันระหว่างช่วง 00–49 และ 50–99 (${lowCount} ต่อ ${highCount} งวด).`;
   }
 
-  if (highCount > lowCount * 1.5 && highCount >= 2) {
-    patternBits.push(`อีกทั้งชอบพุ่งเป้าไปช่วงเลขสูง (50–99 ถึง ${highCount} งวด) แบบคนใจถึงและมองเป้าหมายใหญ่`);
-  } else if (lowCount > highCount * 1.5 && lowCount >= 2) {
-    patternBits.push(`มักวางหลักในช่วงเลขต้นกระดาน (00–49 ถึง ${lowCount} งวด) แบบคนที่เริ่มจากฐานมั่นคงก่อนขยายผล`);
-  } else if (spread >= 55 && totalRounds >= 3) {
-    patternBits.push(`ระยะสวิงตัวเลขกว้างถึง ${spread} แต้ม (${minPick}–${maxPick}) แปลว่าอ่านเกมรอบกระดานตลอด`);
-  }
+  const specialObservation = doublesCount > 0
+    ? `มีเลขเบิ้ลในประวัติ ${doublesCount} ครั้ง ได้แก่ ${doublesList.slice(0, 4).join(', ')}.`
+    : favoriteLastDigitCount > 1
+      ? `เลขท้ายที่พบซ้ำบ่อยที่สุดคือ ${favoriteLastDigit} จำนวน ${favoriteLastDigitCount} ครั้ง.`
+      : `เลขท้ายที่พบมากที่สุดคือ ${favoriteLastDigit} แต่ยังไม่เกิดการวนซ้ำเด่นชัด.`;
 
-  if (doublesCount >= 1) {
-    patternBits.push(
-      `แถมยังมีจังหวะดึงดูดเลขเบิ้ล (${doublesList.slice(0, 3).join(', ')}) ที่บ่งบอกมุมรักความสมบูรณ์แบบและสายตาที่จับแพตเทิร์นเก่ง`
-    );
-  } else if (favoriteLastDigitCount >= 2) {
-    patternBits.push(
-      `โดยมีเลขลงท้าย "${favoriteLastDigit}" โผล่มาในบันทึกถึง ${favoriteLastDigitCount} ครั้ง ราวกับเป็นรหัสลับประจำตัวที่มือของคุณกดหาโดยไม่รู้ตัว`
-    );
-  }
+  const rhythmObservation = totalRounds > 1
+    ? `คุณเข้าร่วม ${totalRounds} จาก ${totalDrawsInYear} งวด (${participationPct}%) มีช่วงต่อเนื่องสูงสุด ${maxStreak} งวด และเวลาเลือกเฉลี่ย ${avgTimeLabel}.`
+    : `คุณลงบันทึกในเวลา ${avgTimeLabel} (${ritual.label}); ต้องมีข้อมูลเพิ่มจึงจะเห็นจังหวะประจำได้ชัดขึ้น.`;
 
-  // 3. Timing & consistency fingerprint
-  const timingDesc =
-    totalRounds >= 2
-      ? `จังหวะประจำของคุณคือการเข้ามาลงเลขเฉลี่ยเวลา ${avgTimeLabel} (${ritual.label}) พร้อมสถิติความต่อเนื่องสูงสุด ${maxStreak} งวดติด (${participationPct}% ของ ${totalDrawsInYear} งวด)`
-      : `คุณเลือกประทับเลขในช่วงเวลา ${avgTimeLabel} (${ritual.label})`;
+  const resultObservation = hasDrawResults
+    ? `เมื่อเทียบกับผลที่บันทึกไว้: ตรงเป๊ะ ${exactCount} ครั้ง, เฉียด ${nearCount} ครั้ง, สลับหลัก ${swappedCount} ครั้ง และตรงท้าย ${tailCount} ครั้ง.`
+    : 'ยังไม่มีผลรางวัลที่เชื่อมกับรอบเหล่านี้ จึงไม่นำความแม่นยำมาเป็นข้อสรุป.';
 
-  let luckNote = '';
-  if (hasDrawResults && (exactCount > 0 || nearCount > 0 || swappedCount > 0)) {
-    luckNote = ` และยังมีโมเมนต์ใจเต้นแรง (ตรงเป๊ะ ${exactCount} • เฉียด ${nearCount} • สลับหลัก ${swappedCount}) ที่ยืนยันว่าลางสังหรณ์ของคุณไม่ใช่เรื่องบังเอิญ`;
-  }
+  // This is an entertainment reading of in-game choices, not a judgment of real personality.
+  const prophecyText = [
+    `ลายเซ็นของจอมเวท ${emp.id} บันทึกไว้ทั้งหมด ${totalRounds} งวด: ${historyFingerprint}.`,
+    numberObservation,
+    parityObservation,
+    rangeObservation,
+    specialObservation,
+    rhythmObservation,
+    resultObservation,
+    `ตราประจำร่องรอยของคุณคือ ${emp.id}; คำอ่านนี้อ้างอิงเฉพาะประวัติการเลือกเลขในกิจกรรม.`,
+  ].join(' ');
 
-  const prophecyText = `${opening} ${patternBits.join(' ')} ${timingDesc}${luckNote}`;
-
-  // 4. Personalized 2570 Lucky Number & Forecast (unique per employee's numbers + habits)
-  const seed = hashCodeStr(`${emp.id}-${history.map((h) => h.pick).join('')}`);
+  // A repeatable number is generated from the participant's own selection trail.
+  const seed = hashCodeStr(`${emp.id}-${historyFingerprint}`);
   const tensFromPattern = highCount >= lowCount
     ? String(5 + (seed % 5))
     : String(seed % 5);
   const luckyNumber2570 = `${tensFromPattern}${favoriteLastDigit}`;
 
-  const timeAdviceMap = {
-    morning: 'การลงมือเคลียร์งานสำคัญหรือเปิดโปรเจกต์ใหม่ตั้งแต่ช่วงเช้าตรู่ จะดึงดูดจังหวะทองได้แรงที่สุด',
-    noon: 'บทสนทนาหรือไอเดียที่ได้ช่วงพักเที่ยงถึงบ่ายต้น จะกลายเป็นจุดเปลี่ยนสำคัญของงานและโชคลาภ',
-    afternoon: 'จังหวะบ่ายคล้อยที่คนอื่นเริ่มล้า คือช่วงที่คุณจะมองเห็นโอกาสที่คนส่วนใหญ่พลาดไป',
-    evening: 'ยิ่งเข้าใกล้เดดไลน์หรือช่วงโค้งสุดท้ายของเดือน ไหวพริบในการแก้เกมของคุณจะยิ่งเฉียบคมเป็นพิเศษ',
-  };
-
   const focusForecastByArchetype = {
-    sovereign: `ความหนักแน่นที่เคยฝากไว้กับเลข ${signature.num} จะส่งพลังให้โปรเจกต์ระยะยาวในปี 2570 ออกดอกผลเป็นรูปธรรม`,
-    seeker: `ความกล้าลองสิ่งใหม่ที่ไม่ซ้ำรอยเดิม (จาก ${firstPick} สู่ ${latestPick}) จะเปิดประตูสู่โอกาสและคอนเนกชันนอกกรอบในปี 2570`,
-    timekeeper: `วินัยความสม่ำเสมอระดับ ${maxStreak} งวดติด จะแปรเปลี่ยนเป็นความไว้วางใจระดับสูงและผลตอบแทนที่มั่นคงตลอดปี 2570`,
-    striker: `สัญชาตญาณที่เฉียบคมจนเข้าเป้ามาแล้วในปีก่อน จะหนุนให้คุณตัดสินใจเรื่องใหญ่ในปี 2570 ได้แม่นยำกว่าใคร`,
-    mirror: `สายตาที่มองเห็นสมมาตรอย่างเลข ${doublesList[0] || latestPick} จะช่วยให้คุณเชื่อมโยงทีมและพาร์ทเนอร์จนเกิดความสำเร็จแบบทวีคูณในปี 2570`,
-    alchemist: `ศิลปะการรอจังหวะที่ใช่ก่อนลงมือ จะทำให้คุณพลิกสถานการณ์ยากๆ ในปี 2570 ให้กลายเป็นผลงานเด่นประจำทีม`,
+    sovereign: `ฤดูกาลถัดไป ลองสังเกตว่าเลขคู่บุญ ${signature.num} จะยังเป็นเลขที่คุณย้อนกลับไปหา หรือจะมีเลขใหม่เข้ามาแทนที่`,
+    seeker: `เส้นทางของคุณเปลี่ยนจาก ${firstPick} มาถึง ${latestPick}; ฤดูกาลหน้าอาจเป็นพื้นที่ให้ทดลองช่วงเลขที่ยังไม่เคยสำรวจ`,
+    timekeeper: `สถิติการเข้าร่วม ${participationPct}% และช่วงต่อเนื่อง ${maxStreak} งวด คือจังหวะเด่นที่ควรจับตาในฤดูกาลหน้า`,
+    striker: `คุณมีสถิติผลที่ตรงหรือเฉียดรวม ${exactCount + nearCount + swappedCount} ครั้ง; ฤดูกาลหน้าให้ติดตามว่าแนวโน้มนี้จะเปลี่ยนไปอย่างไร`,
+    mirror: `เลขเบิ้ล ${doublesList[0] || latestPick} เป็นร่องรอยที่โดดเด่น; ลองดูว่าฤดูกาลหน้าคุณจะยังเลือกเลขที่มีรูปแบบสมมาตรหรือไม่`,
+    alchemist: `เวลาเลือกเฉลี่ย ${avgTimeLabel} เป็นเอกลักษณ์ของบันทึกนี้; รอบหน้าอาจลองเปลี่ยนจังหวะแล้วเทียบผลกับรูปแบบเดิม`,
   };
 
-  const parityForecast =
-    evenPct >= 60
-      ? 'ความนิ่งและการวางแผนเป็นขั้นเป็นตอนจะช่วยรักษาสมดุลทั้งงานและการเงิน'
-      : oddPct >= 60
-        ? 'ความกล้าตัดสินใจเร็วเมื่อเห็นโอกาสจะพาคุณแซงโค้งคว้าข่าวดีก่อนใคร'
-        : 'ความยืดหยุ่นระหว่างแผนหลักกับแผนสำรองจะทำให้คุณรับมือได้ทุกสถานการณ์';
+  const timeAdviceMap = {
+    morning: 'มนตรารุ่งอรุณชวนให้คุณเริ่มพิธีด้วยความสดใส',
+    noon: 'มนตราเที่ยงวันชวนให้คุณหยุดฟังสัญญาณก่อนเลือกศิลา',
+    afternoon: 'มนตรายามบ่ายชวนให้คุณเปิดพื้นที่กับตัวเลือกใหม่',
+    evening: 'มนตราสนธยาชวนให้คุณเก็บจังหวะสุดท้ายไว้อย่างสงบนิ่ง',
+  };
 
-  const forecastText = `${focusForecastByArchetype[archetypeKey]} ${timeAdviceMap[ritual.key]} ${parityForecast} — เลขเสริมพลังงานประจำปี 2570 ของคุณคือ "${luckyNumber2570}" (ต่อยอดจากรหัสลงท้ายเลข ${favoriteLastDigit} ในบันทึกของคุณเอง)`;
+  const parityForecast = evenPct >= 60
+    ? `ลายเซ็นเลขคู่ ${evenPct}% คือธีมประจำตัวเลขของคุณ`
+    : oddPct >= 60
+      ? `ลายเซ็นเลขคี่ ${oddPct}% คือธีมประจำตัวเลขของคุณ`
+      : `สมดุลเลขคู่ ${evenPct}% และเลขคี่ ${oddPct}% คือธีมประจำตัวเลขของคุณ`;
+
+  const forecastText = [
+    focusForecastByArchetype[archetypeKey],
+    timeAdviceMap[ritual.key],
+    parityForecast,
+    `เลขเสริมชะตาเชิงสัญลักษณ์ของคุณคือ ${luckyNumber2570}; สร้างจากเลขท้าย ${favoriteLastDigit} และประวัติ ${recentTrail}.`,
+    `คำทำนายฉบับนี้ผูกกับรหัสจารึก ${emp.id} และรูปแบบการเลือกเลขของคุณเท่านั้น ใช้เพื่อความบันเทิง ไม่ใช่การทำนายอนาคตจริง.`,
+  ].join(' ');
 
   const auraAspect = hasRepeats
     ? `ศิลาจำหลักเลขคู่บุญ ${signature.num} • ${ritual.label}`
-    : `สายเปลี่ยนเลขทุกงวด (${uniqueCount}/${totalRounds}) • รหัสท้าย ${favoriteLastDigit}`;
+    : `เส้นทางเลขไม่ซ้ำ ${uniqueCount}/${totalRounds} • รหัสท้าย ${favoriteLastDigit}`;
 
   return {
     prophecyText,
@@ -548,10 +546,14 @@ export function computeOracleProfile(empCode, rounds) {
   const archetype = TAROT_ARCHETYPES[archetypeKey];
   const personalized = buildPersonalizedOracle({ ...baseStats, archetypeKey, archetype });
 
+  const personalTitle = buildPersonalTitle({ ...baseStats, archetypeKey, archetype });
+
   return {
     ...baseStats,
     archetypeKey,
     archetype,
+    personalTitle,
+    leaderboardTitle: personalTitle,
     prophecyText: personalized.prophecyText,
     forecastText: personalized.forecastText,
     luckyNumber2570: personalized.luckyNumber2570,
@@ -560,74 +562,56 @@ export function computeOracleProfile(empCode, rounds) {
 }
 
 
-const LEADERBOARD_ALIAS_ROOTS = {
-  sovereign: [
-    'ผู้พิทักษ์ศิลาคู่บุญ', 'ผู้คุ้มครองเลขศิลา', 'ผู้ครองบัลลังก์ศิลา', 'ผู้รักษาพันธะตัวเลข',
-    'ผู้เฝ้าหอคอยแห่งเลข', 'ผู้จารึกคำสัตย์ศิลา', 'ผู้ถือกุญแจแห่งโชค', 'ผู้พิทักษ์รหัสนิรันดร์',
-  ],
-  seeker: [
-    'นักพเนจรแห่งดวงดาว', 'นักสำรวจเส้นทางเลข', 'ผู้ตามหาแสงนำทาง', 'ผู้ค้นพบประตูดารา',
-    'นักเดินทางข้ามวงเวท', 'ผู้เปิดแผนที่จักรวาล', 'ผู้ตามรอยประกายฟ้า', 'ผู้บุกเบิกทางช้างเผือก',
-  ],
-  timekeeper: [
-    'ผู้คุมจังหวะแห่งกาล', 'ผู้เฝ้าประตูเวลา', 'ผู้จารึกวงรอบเวลา', 'ผู้ถักทอจังหวะดารา',
-    'ผู้รักษาเข็มทิศเวลา', 'ผู้เดินทางแห่งนาฬิกาทอง', 'ผู้คุมประตูรอบพิธี', 'ผู้ผนึกวินาทีทอง',
-  ],
-  striker: [
-    'ผู้จุดประกายโชคชะตา', 'นักล่าประกายดารา', 'ผู้ปลุกพลังแห่งศิลา', 'ผู้ชี้เป้าแห่งจักรวาล',
-    'ผู้ยิงแสงสู่เลขนำโชค', 'ผู้ครองเปลวเพลิงดารา', 'ผู้พิชิตวงแหวนทอง', 'ผู้ปลุกดาวแห่งชัยชนะ',
-  ],
-  mirror: [
-    'ผู้สะท้อนชะตาคู่ขนาน', 'ผู้ถอดรหัสเงาสะท้อน', 'ผู้มองเห็นกระจกดารา', 'ผู้ทอสมมาตรแห่งเลข',
-    'ผู้ครองกระจกแห่งมนตรา', 'ผู้เรียงรอยเงาจันทร์', 'ผู้ค้นพบเงาแห่งโชค', 'ผู้ผนึกกระจกคู่บุญ',
-  ],
-  alchemist: [
-    'นักแปรธาตุแห่งสนธยา', 'ผู้พลิกผันพลังรัตติกาล', 'นักเล่นแร่แปรเลข', 'ผู้ปรุงมนตราแห่งเวลา',
-    'ผู้แปรเปลี่ยนแสงจันทร์', 'ผู้หลอมรวมประกายดาว', 'ผู้เปลี่ยนหมอกเป็นทอง', 'ผู้ปลุกแสงสุดท้าย',
-  ],
-};
+function buildPersonalTitle(stats) {
+  const roleByArchetype = {
+    sovereign: 'ผู้พิทักษ์ศิลา',
+    seeker: 'นักพเนจรแห่งดวงดาว',
+    timekeeper: 'ผู้คุมจังหวะกาล',
+    striker: 'นักล่าประกายโชค',
+    mirror: 'ผู้ถอดรหัสกระจก',
+    alchemist: 'นักแปรธาตุสนธยา',
+  };
+  const {
+    emp,
+    archetypeKey,
+    hasRepeats,
+    signature,
+    firstPick,
+    latestPick,
+    totalRounds,
+    evenPct,
+    oddPct,
+    highCount,
+    lowCount,
+    doublesCount,
+    ritual,
+  } = stats;
 
-const LEADERBOARD_ALIAS_AURAS = [
-  'ดาวเหนือ', 'จันทรา', 'สุริยัน', 'รุ่งอรุณ', 'รัตติกาล', 'หมอกเงิน', 'วงแหวนทอง', 'ดาวหาง',
-  'สายลม', 'เปลวเพลิง', 'คลื่นอาคม', 'ประตูมิติ', 'อุกกาบาต', 'นภาไพศาล', 'ห้วงเวลา', 'แสงสนธยา',
-];
+  const numberTrait = hasRepeats
+    ? `ผู้รักษาเลข ${signature.num}`
+    : totalRounds > 1
+      ? `นักเปลี่ยนเส้นทาง ${firstPick}→${latestPick}`
+      : `ผู้เริ่มจารึกเลข ${latestPick}`;
 
-function addUniqueLeaderboardAliases(rankings) {
-  const usedTitles = new Set();
-  const titleByCode = new Map();
+  let patternTrait;
+  if (evenPct >= 60) patternTrait = `สายเลขคู่ ${evenPct}%`;
+  else if (oddPct >= 60) patternTrait = `สายเลขคี่ ${oddPct}%`;
+  else if (highCount > lowCount) patternTrait = `ผู้เอนเอียงเลขสูง ${highCount} รอบ`;
+  else if (lowCount > highCount) patternTrait = `ผู้เอนเอียงเลขต่ำ ${lowCount} รอบ`;
+  else if (doublesCount > 0) patternTrait = `ผู้พบเลขเบิ้ล ${doublesCount} ครั้ง`;
+  else patternTrait = `ผู้เลือกสมดุล ${evenPct}/${oddPct}`;
 
-  [...rankings]
-    .sort((a, b) => a.emp.id.localeCompare(b.emp.id))
-    .forEach((player) => {
-      const roots = LEADERBOARD_ALIAS_ROOTS[player.archetypeKey] || ['จอมเวทผู้ครองศิลา'];
-      const combinations = roots.length * LEADERBOARD_ALIAS_AURAS.length;
-      const start = hashCodeStr(player.emp.id) % combinations;
-      let selectedTitle = '';
+  const timeTraitByKey = {
+    morning: 'รุ่งอรุณ',
+    noon: 'กลางวัน',
+    afternoon: 'ยามบ่าย',
+    evening: 'ยามสนธยา',
+  };
+  const timeTrait = timeTraitByKey[ritual.key] || 'กาลเวลา';
 
-      for (let offset = 0; offset < combinations; offset += 1) {
-        const variantIndex = (start + offset) % combinations;
-        const root = roots[variantIndex % roots.length];
-        const aura = LEADERBOARD_ALIAS_AURAS[Math.floor(variantIndex / roots.length)];
-        const candidate = `${root}แห่ง${aura}`;
-
-        if (!usedTitles.has(candidate)) {
-          selectedTitle = candidate;
-          break;
-        }
-      }
-
-      if (!selectedTitle) {
-        selectedTitle = `${roots[0]}แห่งรหัสอาคม ${player.emp.id}`;
-      }
-
-      usedTitles.add(selectedTitle);
-      titleByCode.set(player.emp.id, selectedTitle);
-    });
-
-  return rankings.map((player) => ({
-    ...player,
-    leaderboardTitle: titleByCode.get(player.emp.id),
-  }));
+  // Employee code is the unique rune: the title remains behavior-led and cannot collide
+  // for two distinct participants, even when their observed habits are identical.
+  return `${roleByArchetype[archetypeKey] || 'จอมเวท'} • ${numberTrait} • ${patternTrait} • ${timeTrait} • ตราอาคม ${emp.id}`;
 }
 
 function selectTopAwardWinners(candidates, { compare, tieKey, metric }) {
@@ -685,7 +669,7 @@ export function buildLeaderboardData(selections = {}, archives = [], drawResults
     };
   });
 
-  const sortedRankings = [...scored].sort(
+  const rankings = [...scored].sort(
     (a, b) =>
       b.luckPoints - a.luckPoints ||
       b.exactCount - a.exactCount ||
@@ -693,7 +677,6 @@ export function buildLeaderboardData(selections = {}, archives = [], drawResults
       b.totalRounds - a.totalRounds ||
       a.emp.id.localeCompare(b.emp.id)
   );
-  const rankings = addUniqueLeaderboardAliases(sortedRankings);
 
   const topPrecision = selectTopAwardWinners(
     scored.filter((p) => p.exactCount > 0 || p.nearCount > 0 || p.swappedCount > 0),
