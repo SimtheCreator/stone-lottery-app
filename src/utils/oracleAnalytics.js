@@ -597,12 +597,12 @@ function buildPersonalTitle(stats) {
   }
 
   let patternMark;
-  if (evenPct >= 60) patternMark = `พลังเลขคู่ ${evenPct}%`;
-  else if (oddPct >= 60) patternMark = `พลังเลขคี่ ${oddPct}%`;
-  else if (highCount > lowCount) patternMark = `เอนเอียงเลขสูง ${highCount} งวด`;
-  else if (lowCount > highCount) patternMark = `เอนเอียงเลขต้น ${lowCount} งวด`;
+  if (evenPct >= 60) patternMark = `เลือกเลขคู่ ${evenPct}%`;
+  else if (oddPct >= 60) patternMark = `เลือกเลขคี่ ${oddPct}%`;
+  else if (highCount > lowCount) patternMark = `เลือกเลข 50–99 ${highCount} งวด`;
+  else if (lowCount > highCount) patternMark = `เลือกเลข 00–49 ${lowCount} งวด`;
   else if (doublesCount > 0) patternMark = `พบเลขเบิ้ล ${doublesCount} ครั้ง`;
-  else patternMark = `เลือกเลขสมดุล ${firstPick}–${latestPick}`;
+  else patternMark = `เลขคู่ ${evenPct}% · เลขคี่ ${oddPct}%`;
 
   // The personal behavior marks are based on the player's own selection trail.
   // Employee identity is displayed separately in the leaderboard.
