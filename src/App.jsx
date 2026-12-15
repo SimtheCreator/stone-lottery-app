@@ -1736,7 +1736,7 @@ function App() {
     if (!adminPassword) {
       setIsAdminOpen(false);
       setIsAdminLoginOpen(true);
-      return;
+      return false;
     }
 
     const payload = {
@@ -1753,7 +1753,7 @@ function App() {
         title: 'บันทึกผลงวดไม่สำเร็จ',
         message: 'กรุณาเลือกวันที่งวด เลขท้าย 2 ตัว และ Archive ที่ตรงกับงวดนี้ (รางวัลที่ 1 ต้องเป็น 6 หลักถ้ากรอก)',
       });
-      return;
+      return false;
     }
 
     try {
@@ -1770,7 +1770,7 @@ function App() {
           title: 'บันทึกผลงวดต้องใช้ระบบ Deploy',
           message: 'หน้า local เปิด Dashboard ได้ แต่การบันทึกผลงวดจริงต้องทำผ่าน Vercel API',
         });
-        return;
+        return false;
       }
 
       if (response.status === 401) {
@@ -1779,7 +1779,7 @@ function App() {
           title: 'รหัส Admin ไม่ถูกต้อง',
           message: 'กรุณาตรวจสอบรหัสแล้วลองใหม่อีกครั้ง',
         });
-        return;
+        return false;
       }
 
       if (response.status === 400) {
@@ -1788,7 +1788,7 @@ function App() {
           title: 'รูปแบบผลงวดไม่ถูกต้อง',
           message: 'กรุณาตรวจวันที่ เลขท้าย 2 ตัว และ Archive ที่เลือก',
         });
-        return;
+        return false;
       }
 
       if (response.status === 409) {
