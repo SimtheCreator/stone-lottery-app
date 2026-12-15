@@ -435,7 +435,7 @@ export default function OracleWrapped({
     if (!profile) return [];
     if (historyFilter === 'hits') {
       return profile.history.filter(
-        (h) => h.result === 'exact' || h.result === 'near' || h.result === 'swapped'
+        (h) => h.result === 'exact' || h.result === 'near' || h.result === 'swapped' || h.result === 'oneDigit'
       );
     }
     return profile.history;
@@ -603,9 +603,13 @@ export default function OracleWrapped({
                 <div className="oracle-stat-sub">ความสม่ำเสมอตลอดปี</div>
               </div>
               <div className="oracle-stat-card">
-                <div className="oracle-stat-label">Streak ต่อเนื่องสูงสุด</div>
-                <div className="oracle-stat-val">{profile.maxStreak}</div>
-                <div className="oracle-stat-sub">งวดติดกันไม่ขาดตอน</div>
+                <div className="oracle-stat-label">เลขที่ตรงหรือใกล้ผล</div>
+                <div className="oracle-stat-val">{profile.hasDrawResults ? profile.matchedCount : '—'}</div>
+                <div className="oracle-stat-sub">
+                  {profile.hasDrawResults
+                    ? `ตรงเป๊ะ ${profile.exactCount} • ใกล้เคียง ${profile.closeCount}`
+                    : 'รอผลรางวัลที่ผูกกับ Archive'}
+                </div>
               </div>
               <div className="oracle-stat-card">
                 <div className="oracle-stat-label">ช่วงเวลาที่ลงเลขบ่อย</div>
@@ -724,11 +728,11 @@ export default function OracleWrapped({
             <h1 className="oracle-title">โมเมนต์ลุ้นระทึกแห่งปี</h1>
             <p className="oracle-subtitle">
               {profile.hasDrawResults
-                ? 'จังหวะที่หัวใจเต้นแรงที่สุด ทั้งตอนตรงเป๊ะ เฉียดเส้นยาแดง และสลับหลักชวนกรี๊ด'
+                ? 'สรุปผลเลขที่ตรวจสอบได้จาก Archive ที่ยืนยันแล้ว ทั้งตรงเป๊ะ เฉียด สลับหลัก และถูก 1 หลัก'
                 : 'บันทึกทุกงวดที่คุณเลือกไว้ตลอดปี 2026 พร้อมให้ย้อนดูทุกจังหวะสำคัญ'}
             </p>
 
-            <div className="oracle-stat-grid-3 oracle-stagger">
+            <div className="oracle-stat-grid-4 oracle-stagger">
               <div className="oracle-stat-card">
                 <div className="oracle-stat-label">ตรงเป๊ะ (Exact)</div>
                 <div className="oracle-stat-val teal">{profile.exactCount}</div>
@@ -746,6 +750,11 @@ export default function OracleWrapped({
                 </div>
                 <div className="oracle-stat-sub">ตัวเลขมาครบแค่สลับฝั่ง</div>
               </div>
+              <div className="oracle-stat-card">
+                <div className="oracle-stat-label">ถูก 1 หลัก</div>
+                <div className="oracle-stat-val">{profile.oneDigitCount}</div>
+                <div className="oracle-stat-sub">หลักสิบหรือหลักหน่วยตรงตำแหน่งเดียว</div>
+              </div>
             </div>
 
             <div style={{ fontSize: '0.86rem', color: '#ffd475', fontWeight: 600, marginTop: '14px' }}>
@@ -759,7 +768,7 @@ export default function OracleWrapped({
                 <div key={h.drawId} className="oracle-moment-item">
                   <div>
                     <span className="oracle-moment-date">
-                      งวด #{h.drawId} ({h.date}) • เวลาลงเลข {h.time} น.
+                      {h.dateKind === 'draw' ? `งวด #${h.drawId} • ${h.date}` : `Archive #${h.drawId} • บันทึก ${h.date}`} • เวลาเลือก {h.time} น.
                     </span>
                     <span className="oracle-moment-nums">
                       เลือก <strong>{h.pick}</strong>
@@ -771,7 +780,13 @@ export default function OracleWrapped({
                       ) : null}
                     </span>
                   </div>
-                  <ResultBadge result={h.result} />
+                  {h.dateKind === 'archive' && h.drawResultStatus !== 'linked' ? (
+                    <span className="oracle-history-unlinked">ยังไม่ผูกผลรางวัล</span>
+                  ) : h.dateKind === 'current' ? (
+                    <span className="oracle-history-unlinked">รอปิดงวด</span>
+                  ) : (
+                    <ResultBadge result={h.result} />
+                  )}
                 </div>
               ))}
             </div>
@@ -814,15 +829,15 @@ export default function OracleWrapped({
                   desc: `ความอิสระในการเปลี่ยนเลขใหม่ (${profile.uniqueCount} เลขไม่ซ้ำ)`,
                 },
                 {
-                  title: 'CONSISTENCY',
+                  title: 'PARTICIPATION',
                   score: profile.dna.consistency,
-                  desc: `เข้าร่วม ${profile.participationPct}% พร้อม Streak สูงสุด ${profile.maxStreak} งวดติด`,
+                  desc: `เข้าร่วม ${profile.totalRounds} จาก ${profile.totalDrawsInYear} งวด (${profile.participationPct}%)`,
                 },
                 {
                   title: 'LUCK ENERGY',
                   score: profile.dna.luck,
                   desc: profile.hasDrawResults
-                    ? `ตรงเป๊ะ ${profile.exactCount} • เฉียด ${profile.nearCount} • สลับหลัก ${profile.swappedCount}`
+                    ? `ตรงเป๊ะ ${profile.exactCount} • เฉียด ${profile.nearCount} • สลับหลัก ${profile.swappedCount} • ถูก 1 หลัก ${profile.oneDigitCount}`
                     : `พลังสะสมจาก ${profile.totalRounds} งวด และเลขเบิ้ล ${profile.doublesCount} ครั้ง`,
                 },
               ].map((ax) => (
@@ -952,15 +967,47 @@ export default function OracleWrapped({
               </div>
 
               <div className="oracle-stagger">
-                <div className="oracle-prophecy-block">
-                  <h2 className="oracle-block-heading">อ่านพฤติกรรมการเลือกเลขเฉพาะคุณ</h2>
+                <section className="oracle-prophecy-block oracle-reading-evidence">
+                  <div className="oracle-reading-heading">
+                    <span aria-hidden="true">✧</span>
+                    <div>
+                      <h2 className="oracle-block-heading">ผังตัวเลขที่ใช้เปิดคำพยากรณ์</h2>
+                      <p>อ่านจากประวัติการเลือกเลขที่บันทึกไว้จริง</p>
+                    </div>
+                  </div>
                   <p className="oracle-block-text">{profile.prophecyText}</p>
-                </div>
+                  <div className="oracle-reading-facts">
+                    <span>{profile.totalRounds} งวดที่เลือก</span>
+                    <span>{profile.hasRepeats ? `เลขซ้ำเด่น ${profile.signature.num}` : `เลขไม่ซ้ำ ${profile.uniqueCount} แบบ`}</span>
+                    <span>เลขคู่ {profile.evenPct}% · เลขคี่ {profile.oddPct}%</span>
+                  </div>
+                </section>
 
-                <div className="oracle-forecast-block">
-                  <h2 className="oracle-block-heading">คำทำนายรับปีใหม่ 2570</h2>
-                  <p className="oracle-block-text">{profile.forecastText}</p>
-                </div>
+                <section className="oracle-forecast-block oracle-fortune-overview">
+                  <p className="oracle-fortune-kicker">THE STONE ORACLE · YEAR 2570</p>
+                  <h2 className="oracle-block-heading">คำพยากรณ์ดวงชะตาปี 2570</h2>
+                  <p className="oracle-block-text">{profile.forecastOverview}</p>
+                  <div className="oracle-fortune-grid">
+                    {profile.forecastSections.map((section) => (
+                      <article className={`oracle-fortune-card oracle-fortune-${section.key}`} key={section.key}>
+                        <div className="oracle-fortune-card-head">
+                          <span aria-hidden="true">{section.icon}</span>
+                          <h3>{section.title}</h3>
+                        </div>
+                        <p className="oracle-fortune-omen">{section.omen}</p>
+                        <p className="oracle-fortune-advice">{section.advice}</p>
+                      </article>
+                    ))}
+                  </div>
+                  <div className="oracle-fortune-lucky">
+                    <span>เลขเสริมชะตาเชิงสัญลักษณ์</span>
+                    <strong>{profile.luckyNumber2570}</strong>
+                    <small>ใช้เป็นเลขประจำใจเพื่อความบันเทิง ไม่ใช่การรับประกันผลรางวัล</small>
+                  </div>
+                  <p className="oracle-fortune-disclaimer">
+                    คำพยากรณ์นี้เป็นการอ่านเชิงโหราศาสตร์เพื่อความบันเทิง โดยตีความจากรูปแบบการเลือกเลข ไม่ใช่การยืนยันอนาคตหรือการวินิจฉัยสุขภาพ
+                  </p>
+                </section>
 
                 <div className="oracle-export-box">
                   <div className="oracle-export-row">
@@ -1085,7 +1132,7 @@ export default function OracleWrapped({
                   className={`oracle-size-pill ${historyFilter === 'hits' ? 'active' : ''}`}
                   onClick={() => setHistoryFilter('hits')}
                 >
-                  เฉพาะตรง/เฉียด
+                  เฉพาะผลตรง/ใกล้เคียง
                 </button>
               </div>
 
@@ -1097,7 +1144,7 @@ export default function OracleWrapped({
                 <table className="oracle-table">
                   <thead>
                     <tr>
-                      <th>งวด</th>
+                      <th>งวด / วันที่บันทึก</th>
                       <th>เวลาลงเลข</th>
                       <th>เลขที่เลือก</th>
                       <th>เลขที่ออก</th>
@@ -1107,14 +1154,31 @@ export default function OracleWrapped({
                   <tbody>
                     {filteredHistory.map((h) => (
                       <tr key={h.drawId}>
-                        <td>#{h.drawId} • {h.date}</td>
+                        <td>
+                          {h.dateKind === 'draw' ? (
+                            <span>งวด #{h.drawId} • ออกรางวัล {h.date}</span>
+                          ) : h.dateKind === 'archive' ? (
+                            <span className="oracle-history-archive-date">
+                              Archive #{h.drawId} • บันทึก {h.date}
+                              <small>วันที่เก็บข้อมูล ไม่ใช่วันออกรางวัล</small>
+                            </span>
+                          ) : (
+                            <span>รอบปัจจุบัน • {h.date}</span>
+                          )}
+                        </td>
                         <td>{h.time} น.</td>
                         <td className="oracle-num-cell">{h.pick}</td>
                         <td className="oracle-num-cell" style={{ color: '#99ecff' }}>
                           {h.winning || '—'}
                         </td>
                         <td>
-                          <ResultBadge result={h.result} />
+                          {h.dateKind === 'archive' && h.drawResultStatus !== 'linked' ? (
+                            <span className="oracle-history-unlinked">ยังไม่ผูกผลรางวัล</span>
+                          ) : h.dateKind === 'current' ? (
+                            <span className="oracle-history-unlinked">รอปิดงวด</span>
+                          ) : (
+                            <ResultBadge result={h.result} />
+                          )}
                         </td>
                       </tr>
                     ))}

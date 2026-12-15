@@ -184,6 +184,7 @@ export function buildRoundsFromFirebase(selections = {}, archives = [], drawResu
       dateLabel: round.isCurrent
         ? 'งวดปัจจุบัน (กำลังเปิด)'
         : matchedResult?.drawDate || timeMeta.date,
+      dateKind: round.isCurrent ? 'current' : matchedResult ? 'draw' : 'archive',
       winning: matchedResult ? String(matchedResult.twoDigit).padStart(2, '0') : null,
       drawResultStatus: round.isCurrent ? 'current' : matchedResult ? 'linked' : 'unlinked',
     };
@@ -203,7 +204,7 @@ function determineArchetypeKey(stats) {
   if (stats.avgHour >= 15.0) {
     return 'alchemist';
   }
-  if (stats.participationPct >= 60 || stats.maxStreak >= 3) {
+  if (stats.participationPct >= 60) {
     return 'timekeeper';
   }
   return 'seeker';
@@ -224,135 +225,138 @@ function buildPersonalizedOracle(stats) {
     totalRounds,
     totalDrawsInYear,
     participationPct,
-    maxStreak,
-    ritual,
     avgTimeLabel,
+    ritual,
     signature,
     hasRepeats,
-    repeatNumbers,
     uniqueCount,
-    uniqueRatio,
     evenPct,
     oddPct,
     doublesCount,
     doublesList,
     lowCount,
     highCount,
-    minPick,
-    maxPick,
-    spread,
     favoriteLastDigit,
     favoriteLastDigitCount,
-    firstPick,
-    latestPick,
     hasDrawResults,
     exactCount,
     nearCount,
     swappedCount,
     oneDigitCount,
-    archetypeKey,
   } = stats;
 
   const fullTrail = history.map((item) => item.pick);
-  const recentTrail = fullTrail.slice(-6).join(' → ');
   const historyFingerprint = fullTrail.join('-');
-
-  const numberObservation = hasRepeats
-    ? `คุณกลับมาหาเลข ${signature.num} บ่อยที่สุด ${signature.count} จาก ${totalRounds} งวด${repeatNumbers.length > 1 ? ` และยังมีเลขที่วนกลับมาอีก ${repeatNumbers.slice(1, 3).map((item) => item.num).join(', ')}` : ''}.`
-    : totalRounds === 1
-      ? `ร่องรอยเริ่มต้นของคุณคือเลข ${latestPick}; ตอนนี้ยังมีข้อมูลเพียงหนึ่งงวด จึงยังไม่ควรสรุปว่าเป็นเลขประจำตัว.`
-      : `คุณเปลี่ยนเลขทุกงวด รวม ${uniqueCount} เลขไม่ซ้ำ เส้นทางล่าสุดคือ ${recentTrail}.`;
-
-  let parityObservation;
-  if (evenPct >= 60) {
-    parityObservation = `จากบันทึก ${evenPct}% เป็นเลขคู่ จึงเห็นแนวโน้มการเลือกเลขคู่มากกว่าเลขคี่.`;
-  } else if (oddPct >= 60) {
-    parityObservation = `จากบันทึก ${oddPct}% เป็นเลขคี่ จึงเห็นแนวโน้มการเลือกเลขคี่มากกว่าเลขคู่.`;
-  } else {
-    parityObservation = `การเลือกเลขคู่ ${evenPct}% และเลขคี่ ${oddPct}% ใกล้เคียงกัน เป็นรูปแบบที่ค่อนข้างสมดุล.`;
-  }
-
-  let rangeObservation;
-  if (highCount > lowCount) {
-    rangeObservation = `คุณเลือกช่วงเลขสูง 50–99 จำนวน ${highCount} งวด เทียบกับช่วง 00–49 จำนวน ${lowCount} งวด.`;
-  } else if (lowCount > highCount) {
-    rangeObservation = `คุณเลือกช่วงเลขต้นกระดาน 00–49 จำนวน ${lowCount} งวด มากกว่าช่วง 50–99 ที่มี ${highCount} งวด.`;
-  } else {
-    rangeObservation = `คุณกระจายการเลือกเท่ากันระหว่างช่วง 00–49 และ 50–99 (${lowCount} ต่อ ${highCount} งวด).`;
-  }
-
+  const closeCount = nearCount + swappedCount + oneDigitCount;
+  const matchedCount = exactCount + closeCount;
+  const rangeName = highCount > lowCount ? 'เลข 50–99' : lowCount > highCount ? 'เลข 00–49' : 'สองช่วงสมดุลกัน';
+  const numberSignature = hasRepeats
+    ? `เลข ${signature.num} ปรากฏซ้ำ ${signature.count} จาก ${totalRounds} งวด`
+    : `เปลี่ยนเลขไม่ซ้ำ ${uniqueCount} จาก ${totalRounds} งวด`;
+  const paritySignature = evenPct >= 60
+    ? `เลขคู่เด่นกว่า (${evenPct}%)`
+    : oddPct >= 60
+      ? `เลขคี่เด่นกว่า (${oddPct}%)`
+      : `เลขคู่–คี่สมดุล (${evenPct}% / ${oddPct}%)`;
+  const rangeObservation = highCount === lowCount
+    ? `เลือกเลขสองช่วงเท่ากัน (${lowCount} ต่อ ${highCount} งวด)`
+    : `เลือกช่วง ${rangeName} มากกว่า (${Math.max(lowCount, highCount)} จาก ${totalRounds} งวด)`;
   const specialObservation = doublesCount > 0
-    ? `มีเลขเบิ้ลในประวัติ ${doublesCount} ครั้ง ได้แก่ ${doublesList.slice(0, 4).join(', ')}.`
-    : favoriteLastDigitCount > 1
-      ? `เลขหลักหน่วยที่พบซ้ำบ่อยที่สุดคือ ${favoriteLastDigit} จำนวน ${favoriteLastDigitCount} ครั้ง.`
-      : `เลขหลักหน่วยที่พบมากที่สุดคือ ${favoriteLastDigit} แต่ยังไม่เกิดการวนซ้ำเด่นชัด.`;
-
-  const rhythmObservation = totalRounds > 1
-    ? `คุณเข้าร่วม ${totalRounds} จาก ${totalDrawsInYear} งวด (${participationPct}%) มีช่วงต่อเนื่องสูงสุด ${maxStreak} งวด และเวลาเลือกเฉลี่ย ${avgTimeLabel}.`
-    : `คุณลงบันทึกในเวลา ${avgTimeLabel} (${ritual.label}); ต้องมีข้อมูลเพิ่มจึงจะเห็นจังหวะประจำได้ชัดขึ้น.`;
-
+    ? `พบเลขเบิ้ล ${doublesCount} ครั้ง (${doublesList.slice(0, 3).join(', ')})`
+    : `เลขหลักหน่วยที่ปรากฏบ่อยสุดคือ ${favoriteLastDigit} (${favoriteLastDigitCount} ครั้ง)`;
   const resultObservation = hasDrawResults
-    ? `เมื่อเทียบกับผลที่บันทึกไว้: ตรงเป๊ะ ${exactCount} ครั้ง, เฉียด ${nearCount} ครั้ง, สลับหลัก ${swappedCount} ครั้ง และถูก 1 หลัก ${oneDigitCount} ครั้ง.`
-    : 'ยังไม่มีผลรางวัลที่เชื่อมกับรอบเหล่านี้ จึงไม่นำความแม่นยำมาเป็นข้อสรุป.';
+    ? `ผลที่ตรวจสอบจาก Archive ที่ผูกแล้ว: ตรงเป๊ะ ${exactCount} • เฉียด ${nearCount} • สลับหลัก ${swappedCount} • ถูก 1 หลัก ${oneDigitCount}`
+    : 'ยังไม่มีผลรางวัลที่ยืนยันการผูกกับ Archive จึงยังไม่ใช้สถิติการถูกรางวัลในการอ่านดวง';
 
-  // This is an entertainment reading of in-game choices, not a judgment of real personality.
   const prophecyText = [
-    `ลายเซ็นของจอมเวท ${emp.id} บันทึกไว้ทั้งหมด ${totalRounds} งวด: ${historyFingerprint}.`,
-    numberObservation,
-    parityObservation,
-    rangeObservation,
+    `โหราจารย์เปิดผังจากตัวเลขที่คุณเลือก ${totalRounds} จาก ${totalDrawsInYear} งวด (${participationPct}% ของงวดในบันทึกปี 2026)`,
+    `ลายเซ็นตัวเลขของคุณคือ ${numberSignature}`,
+    `ธาตุของตัวเลขเอนมาทาง ${paritySignature} และ${rangeObservation}`,
     specialObservation,
-    rhythmObservation,
+    `จังหวะที่คุณเข้ามาเลือกเลขเฉลี่ยคือ ${avgTimeLabel} ในช่วง ${ritual.label}`,
     resultObservation,
-    `ตราประจำร่องรอยของคุณคือ ${emp.id}; คำอ่านนี้อ้างอิงเฉพาะประวัติการเลือกเลขในกิจกรรม.`,
-  ].join(' ');
+  ].join(' • ');
 
-  // A repeatable number is generated from the participant's own selection trail.
+  // Symbolic lucky number derived from the participant's own number trail.
   const seed = hashCodeStr(`${emp.id}-${historyFingerprint}`);
   const tensFromPattern = highCount >= lowCount
     ? String(5 + (seed % 5))
     : String(seed % 5);
   const luckyNumber2570 = `${tensFromPattern}${favoriteLastDigit}`;
 
-  const focusForecastByArchetype = {
-    sovereign: `ฤดูกาลถัดไป ลองสังเกตว่าเลขคู่บุญ ${signature.num} จะยังเป็นเลขที่คุณย้อนกลับไปหา หรือจะมีเลขใหม่เข้ามาแทนที่`,
-    seeker: `เส้นทางของคุณเปลี่ยนจาก ${firstPick} มาถึง ${latestPick}; ฤดูกาลหน้าอาจเป็นพื้นที่ให้ทดลองช่วงเลขที่ยังไม่เคยสำรวจ`,
-    timekeeper: `สถิติการเข้าร่วม ${participationPct}% และช่วงต่อเนื่อง ${maxStreak} งวด คือจังหวะเด่นที่ควรจับตาในฤดูกาลหน้า`,
-    striker: `คุณมีสถิติผลที่ตรงหรือเฉียดรวม ${exactCount + nearCount + swappedCount} ครั้ง; ฤดูกาลหน้าให้ติดตามว่าแนวโน้มนี้จะเปลี่ยนไปอย่างไร`,
-    mirror: `เลขเบิ้ล ${doublesList[0] || latestPick} เป็นร่องรอยที่โดดเด่น; ลองดูว่าฤดูกาลหน้าคุณจะยังเลือกเลขที่มีรูปแบบสมมาตรหรือไม่`,
-    alchemist: `เวลาเลือกเฉลี่ย ${avgTimeLabel} เป็นเอกลักษณ์ของบันทึกนี้; รอบหน้าอาจลองเปลี่ยนจังหวะแล้วเทียบผลกับรูปแบบเดิม`,
-  };
+  const overallTone = hasRepeats
+    ? `ลายเซ็นเลข ${signature.num} ที่ย้อนกลับมา ${signature.count} ครั้งเป็นสัญลักษณ์ของพลังแห่งความมั่นคง ปี 2570 เหมาะกับการต่อยอดสิ่งที่เริ่มไว้แล้ว เลือกเป้าหมายสำคัญให้ชัด แล้วค่อย ๆ ทำให้สำเร็จทีละเรื่อง`
+    : `การเปลี่ยนเลขไม่ซ้ำ ${uniqueCount} จาก ${totalRounds} งวดสะท้อนภาพของนักสำรวจที่เปิดรับทางเลือกใหม่ ปี 2570 เป็นปีแห่งการทดลองและเรียนรู้ แต่ดวงจะเดินได้งดงามเมื่อคุณเลือกสิ่งสำคัญและทำให้ต่อเนื่อง ไม่เริ่มหลายทางจนพลังแตกกระจาย`;
 
-  const timeAdviceMap = {
-    morning: 'มนตรารุ่งอรุณชวนให้คุณเริ่มพิธีด้วยความสดใส',
-    noon: 'มนตราเที่ยงวันชวนให้คุณหยุดฟังสัญญาณก่อนเลือกศิลา',
-    afternoon: 'มนตรายามบ่ายชวนให้คุณเปิดพื้นที่กับตัวเลือกใหม่',
-    evening: 'มนตราสนธยาชวนให้คุณเก็บจังหวะสุดท้ายไว้อย่างสงบนิ่ง',
-  };
+  const workReading = hasRepeats
+    ? {
+      omen: 'ดวงการงานเด่นด้านการต่อยอด ความรับผิดชอบ และการทำเรื่องเดิมให้เกิดผลชัดเจน',
+      advice: `เลขประจำใจ ${signature.num} ปรากฏซ้ำในบันทึกของคุณ โหราจารย์อ่านเป็นสัญลักษณ์ของพลังที่ชอบความชัดเจน ปีนี้ให้ใช้จุดแข็งกับงานที่ต้องติดตามและสานต่อ ระวังรับทุกอย่างไว้เองจนไม่มีเวลาพัก`,
+    }
+    : {
+      omen: 'ดวงการงานเปิดรับการเปลี่ยนแปลง โปรเจกต์ใหม่ และการเรียนรู้ทักษะที่ไม่คุ้นเคย',
+      advice: `คุณเปลี่ยนเลข ${uniqueCount} แบบจาก ${totalRounds} งวด เป็นลายเซ็นของนักทดลอง ปีนี้เหมาะกับการเปิดรับวิธีทำงานใหม่ แต่ควรจัดลำดับความสำคัญและปิดงานสำคัญให้จบก่อนเริ่มเรื่องถัดไป`,
+    };
 
-  const parityForecast = evenPct >= 60
-    ? `ลายเซ็นเลขคู่ ${evenPct}% คือธีมประจำตัวเลขของคุณ`
-    : oddPct >= 60
-      ? `ลายเซ็นเลขคี่ ${oddPct}% คือธีมประจำตัวเลขของคุณ`
-      : `สมดุลเลขคู่ ${evenPct}% และเลขคี่ ${oddPct}% คือธีมประจำตัวเลขของคุณ`;
+  const financeReading = hasRepeats
+    ? {
+      omen: 'ดวงการเงินเด่นเมื่อมีเป้าหมายและวินัยที่ทำซ้ำได้',
+      advice: 'พลังเลขที่กลับมาซ้ำเตือนให้สร้างระบบการเงินที่ทำได้จริง แบ่งเงินใช้ เงินออม และค่าใช้จ่ายจำเป็นให้ชัด ระวังความคุ้นเคยจนลืมทบทวนรายจ่าย',
+    }
+    : {
+      omen: 'ดวงการเงินมีจังหวะใช้จ่ายกับประสบการณ์และสิ่งใหม่ ๆ ได้ง่าย',
+      advice: 'ก่อนรับโอกาสหรือซื้อสิ่งที่สนใจ ให้เว้นช่วงคิดและกำหนดวงเงินสำหรับความสุขไว้ล่วงหน้า การแยกเงินเก็บออกจากเงินใช้จะช่วยให้เดินตามเป้าหมายได้มั่นคง',
+    };
+
+  const loveReading = evenPct >= 40 && evenPct <= 60
+    ? {
+      omen: 'ดวงความสัมพันธ์ต้องการความสมดุล การให้และการรับควรเดินไปพร้อมกัน',
+      advice: 'ปีนี้ให้ความสำคัญกับการพูดความรู้สึกอย่างตรงไปตรงมา คนโสดเปิดโอกาสให้คนที่คุยกันสบายใจได้เข้ามา ส่วนคนมีคู่ควรแบ่งเวลาและรับฟังกันโดยไม่คิดแทนอีกฝ่าย',
+    }
+    : {
+      omen: 'ดวงความสัมพันธ์เตือนเรื่องการรักษาสมดุลระหว่างความต้องการของตัวเองกับคนรอบข้าง',
+      advice: 'อย่ารีบตัดสินความสัมพันธ์จากอารมณ์เพียงครั้งเดียว คนโสดค่อย ๆ เรียนรู้กันไป ส่วนคนมีคู่ควรพูดสิ่งที่ต้องการให้ชัด พร้อมเปิดพื้นที่ให้อีกฝ่ายได้เป็นตัวเอง',
+    };
+
+  const healthReading = ritual.key === 'evening'
+    ? {
+      omen: `จังหวะประจำของคุณอยู่ช่วง ${ritual.range} และเวลาเลือกเฉลี่ย ${avgTimeLabel}`,
+      advice: 'ปีนี้ให้ระวังการเลื่อนเวลาพักเพราะภาระที่ค้างอยู่ จัดเวลานอนให้พอ พักสายตาและขยับร่างกายระหว่างวัน หากมีอาการผิดปกติให้ปรึกษาผู้เชี่ยวชาญ',
+    }
+    : {
+      omen: `จังหวะประจำของคุณอยู่ช่วง ${ritual.range} และเวลาเลือกเฉลี่ย ${avgTimeLabel}`,
+      advice: 'รักษาจังหวะพักผ่อนให้สม่ำเสมอ อย่าปล่อยให้ตารางงานเบียดเวลานอน ออกกำลังกายหรือยืดเหยียดตามกำลัง และดูแลสุขภาพตามคำแนะนำของผู้เชี่ยวชาญ',
+    };
+
+  const forecastSections = [
+    { key: 'work', icon: '✦', title: 'การงาน', omen: workReading.omen, advice: workReading.advice },
+    { key: 'finance', icon: '◈', title: 'การเงิน', omen: financeReading.omen, advice: financeReading.advice },
+    { key: 'love', icon: '♡', title: 'ความรัก', omen: loveReading.omen, advice: loveReading.advice },
+    { key: 'health', icon: '☾', title: 'สุขภาพและพลังใจ', omen: healthReading.omen, advice: healthReading.advice },
+  ];
+
+  const forecastOverview = `${overallTone} ลายเซ็นอีกด้านของคุณคือ ${paritySignature.toLowerCase()} และการเลือกช่วง ${rangeName} โดยมีเลขเสริมชะตาเชิงสัญลักษณ์ ${luckyNumber2570} เป็นเครื่องเตือนใจให้เดินหน้าอย่างมีสติ`;
 
   const forecastText = [
-    focusForecastByArchetype[archetypeKey],
-    timeAdviceMap[ritual.key],
-    parityForecast,
-    `เลขเสริมชะตาเชิงสัญลักษณ์ของคุณคือ ${luckyNumber2570}; สร้างจากเลขหลักหน่วย ${favoriteLastDigit} และประวัติ ${recentTrail}.`,
-    `คำทำนายฉบับนี้ผูกกับรหัสจารึก ${emp.id} และรูปแบบการเลือกเลขของคุณเท่านั้น ใช้เพื่อความบันเทิง ไม่ใช่การทำนายอนาคตจริง.`,
+    forecastOverview,
+    ...forecastSections.map((section) => `${section.title}: ${section.omen} ${section.advice}`),
+    `เลขเสริมชะตาเชิงสัญลักษณ์ปี 2570 คือ ${luckyNumber2570}`,
+    'คำพยากรณ์นี้อ่านจากรูปแบบเลขที่เลือกเพื่อความบันเทิงและการสะท้อนตนเอง ไม่ใช่การยืนยันอนาคตหรือคำแนะนำทางการแพทย์',
   ].join(' ');
 
   const auraAspect = hasRepeats
-    ? `ศิลาจำหลักเลขคู่บุญ ${signature.num} • ${ritual.label}`
+    ? `ศิลาจำหลักเลข ${signature.num} • ${ritual.label}`
     : `เส้นทางเลขไม่ซ้ำ ${uniqueCount}/${totalRounds} • เลขหลักหน่วยเด่น ${favoriteLastDigit}`;
 
   return {
     prophecyText,
     forecastText,
+    forecastOverview,
+    forecastSections,
     luckyNumber2570,
     auraAspect,
+    matchedCount,
+    closeCount,
   };
 }
 
@@ -382,6 +386,8 @@ export function computeOracleProfile(empCode, rounds) {
     history.push({
       drawId: round.roundIndex,
       date: round.dateLabel,
+      dateKind: round.dateKind || (round.isCurrent ? 'current' : round.winning ? 'draw' : 'archive'),
+      drawResultStatus: round.drawResultStatus || (round.winning ? 'linked' : round.isCurrent ? 'current' : 'unlinked'),
       time: t.time,
       hour: t.hour,
       pick: match.pick,
@@ -490,10 +496,7 @@ export function computeOracleProfile(empCode, rounds) {
     ? Math.min(100, Math.max(35, Math.round((signature.count / Math.max(1, totalRounds)) * 165)))
     : Math.max(10, Math.round(100 / Math.max(2, totalRounds)));
   const wildScore = Math.min(100, Math.max(15, uniqueRatio));
-  const consistencyScore = Math.min(
-    100,
-    Math.round(participationPct * 0.65 + (maxStreak / Math.max(1, totalDrawsInYear)) * 35)
-  );
+  const consistencyScore = participationPct;
   const luckRaw = hasDrawResults
     ? exactCount * 22 + nearCount * 10 + swappedCount * 8 + oneDigitCount * 3
     : Math.min(76, 26 + totalRounds * 5 + doublesCount * 8 + favoriteLastDigitCount * 4);
