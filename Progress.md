@@ -120,3 +120,15 @@
   - ระบุชัดว่าเป็นคะแนนจัดอันดับ ไม่ใช่เปอร์เซ็นต์หรือโอกาสถูกรางวัล
 - เปลี่ยน Streak เป็น "ต่อเนื่องสูงสุด" และ "งวด" เป็น "งวดที่ร่วม" ในตาราง
 - อยู่บน branch `fix/leaderboard-score-and-label-clarity`; รอ Vercel Preview และ review ก่อน merge
+
+
+## Milestone: Leaderboard Clarity Polish
+
+- เปลี่ยนคำผลตัวเลขท้ายเป็น `เลขท้ายตรง X รอบ` ในการ์ดรางวัลและตารางอันดับ และใช้คำเดียวกันบน badge ของ Oracle Wrapped
+- เอา `ตรา [รหัสพนักงาน]` ออกจากฉายา เพราะรหัสแสดงอยู่แยกแล้ว
+- ซ่อนชื่อสายไพ่/Archetype จากหน้า Leaderboard เพื่อลดคำตีความที่ไม่จำเป็น แต่ยังเก็บไว้ใน Oracle Wrapped
+- ทำคำอธิบายรูปแบบเลขให้เป็นภาษาตรง เช่น `เลือกเลขคู่ 73%` และระบุช่วง `00–49` / `50–99`
+- เปลี่ยนคะแนนที่แสดงเป็น `คะแนนอันดับ` พร้อมรายละเอียดสูตรแบบกดเปิด และระบุว่าไม่ใช่เปอร์เซ็นต์หรือโอกาสถูกรางวัล
+- เปลี่ยน Streak เป็น `ต่อเนื่องสูงสุด` และแสดงจำนวนงวดที่ร่วมให้ชัด
+- รวมเข้า `main` ผ่าน PR #4 (`Polish leaderboard labels and explain ranking score`) ด้วย squash commit `128dd4c9de1d1a37ecb03db1fcfae7dbe56f961f`
+- Vercel Preview ของ PR #4 รายงานสถานะ Ready ก่อน merge; local build/lint และ browser smoke test ยังไม่ได้รันใน environment นี้
