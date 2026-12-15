@@ -2039,3 +2039,118 @@
     grid-template-columns: 72px minmax(0, 1fr);
   }
 }
+
+
+/* Award medal icons are the visual rank marker; keep numeric rank labels out of cards. */
+.lb-award-medal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  min-width: 38px;
+  font-size: 1.75rem !important;
+  line-height: 1.1;
+  color: #ffd475;
+  text-align: center;
+  text-shadow: 0 2px 8px rgba(255, 212, 117, 0.2);
+}
+
+.lb-award-row.lb-award-rank-group {
+  justify-content: flex-start;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+}
+
+.lb-award-rank-names {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  flex: 1;
+  min-width: 0;
+}
+
+.lb-award-rank-names span {
+  color: #fff6d6;
+  font-weight: 700;
+}
+
+.lb-award-chronicle-rank {
+  color: #ffd475;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.lb-award-modal-rank.lb-award-medal {
+  font-size: 1.75rem !important;
+  min-width: 48px;
+}
+
+.lb-award-modal-rank-group {
+  grid-template-columns: 76px minmax(0, 1fr);
+  align-items: flex-start;
+}
+
+.lb-award-modal-rank-names {
+  min-width: 0;
+}
+
+/* Always-visible, scannable score rules under the ranking table heading. */
+.lb-score-help {
+  max-width: 760px;
+  color: #d6cef0;
+  font-size: 0.76rem;
+  line-height: 1.5;
+}
+
+.lb-score-help-title {
+  display: block;
+  color: #fff6d6;
+  margin-bottom: 7px;
+  font-size: 0.8rem;
+}
+
+.lb-score-rule-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px 12px;
+}
+
+.lb-score-rule-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 5px 8px;
+  border-left: 2px solid rgba(255, 212, 117, 0.6);
+  background: rgba(19, 10, 58, 0.35);
+  border-radius: 0 6px 6px 0;
+}
+
+.lb-score-rule-grid strong {
+  color: #fff6d6;
+  font-size: 0.74rem;
+}
+
+.lb-score-rule-grid span {
+  color: #c5bce6;
+  font-size: 0.7rem;
+}
+
+.lb-score-help-note {
+  margin: 7px 0 0;
+  color: #b9aee0;
+  font-size: 0.7rem;
+}
+
+@media (max-width: 700px) {
+  .lb-score-rule-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 420px) {
+  .lb-score-rule-grid {
+    grid-template-columns: 1fr;
+  }
+}
