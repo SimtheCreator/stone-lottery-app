@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { buildLeaderboardData } from '../utils/oracleAnalytics';
+import { getParticipantNickname } from '../participantRoster';
 import '../oracle.css';
 
 const MEDAL_LABELS = ['🥇', '🥈', '🥉'];
@@ -32,6 +33,7 @@ export default function LeaderboardView({
     return board.rankings.filter(
       (player) =>
         player.emp.id.includes(q) ||
+        getParticipantNickname(player.emp.id).toUpperCase().includes(q) ||
         player.personalTitle.toUpperCase().includes(q) ||
         player.archetype.thTitle.includes(searchTerm.trim()) ||
         player.signature.num.includes(q)
@@ -53,6 +55,7 @@ export default function LeaderboardView({
     return activeAward.winners.filter(
       (winner) =>
         winner.code.toUpperCase().includes(q) ||
+        getParticipantNickname(winner.code).toUpperCase().includes(q) ||
         winner.metric.toUpperCase().includes(q)
     );
   }, [activeAward, awardSearchTerm]);
@@ -144,7 +147,8 @@ export default function LeaderboardView({
               <div key={player.emp.id} className={`lb-podium-card rank-${idx + 1}`}>
                 <div className="lb-podium-medal">{MEDAL_LABELS[idx]}</div>
                 <div className="lb-podium-rank">อันดับ #{idx + 1}</div>
-                <div className="lb-podium-code">{player.emp.id}</div>
+                <div className="lb-podium-code">{getParticipantNickname(player.emp.id) || player.emp.id}</div>
+                <div className="lb-podium-employee-id">รหัส {player.emp.id}</div>
                 <div className="lb-podium-alias">{player.personalTitle}</div>
                 <div className="lb-podium-archetype">{player.archetype.thTitle}</div>
                 <div className="lb-podium-score">{player.luckPoints} คะแนน</div>
@@ -188,8 +192,12 @@ export default function LeaderboardView({
                   <div className="lb-award-list">
                     {award.winners.slice(0, 3).map((winner) => (
                       <div key={winner.code} className="lb-award-row">
-                        <span className="lb-award-rank">
-                          {formatAwardRank(winner.rank)} {winner.code}
+                        <span className="lb-award-person">
+                          <span className="lb-award-rank">{formatAwardRank(winner.rank)}</span>
+                          <span className="lb-award-person-copy">
+                            <strong>{getParticipantNickname(winner.code) || winner.code}</strong>
+                            <small>รหัส {winner.code}</small>
+                          </span>
                         </span>
                         <span className="lb-award-metric">{winner.metric}</span>
                       </div>
@@ -222,8 +230,8 @@ export default function LeaderboardView({
             className="lb-search-input"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="ค้นหารหัสพนักงาน หรือฉายา..."
-            aria-label="ค้นหารหัสพนักงานหรือฉายา"
+            placeholder="ค้นหาชื่อเล่น รหัสพนักงาน หรือฉายา..."
+            aria-label="ค้นหาชื่อเล่น รหัสพนักงาน หรือฉายา"
           />
         </div>
 
@@ -232,7 +240,7 @@ export default function LeaderboardView({
             <thead>
               <tr>
                 <th>อันดับ</th>
-                <th>รหัสพนักงาน</th>
+                <th>ชื่อเล่น / รหัสพนักงาน</th>
                 <th>ฉายาเฉพาะบุคคล</th>
                 <th>งวด</th>
                 <th>Streak</th>
@@ -249,7 +257,10 @@ export default function LeaderboardView({
                     <td style={{ fontWeight: 700, color: realRank <= 3 ? '#ffd475' : '#d6cef0' }}>
                       {realRank <= 3 ? MEDAL_LABELS[realRank - 1] : `#${realRank}`}
                     </td>
-                    <td style={{ fontWeight: 600, color: '#fff6d6' }}>{player.emp.id}</td>
+                    <td className="lb-employee-cell">
+                      <strong>{getParticipantNickname(player.emp.id) || player.emp.id}</strong>
+                      {getParticipantNickname(player.emp.id) && <span>รหัส {player.emp.id}</span>}
+                    </td>
                     <td className="lb-persona-cell">
                       <strong className="lb-persona-title">{player.personalTitle}</strong>
                       <span className="lb-persona-type">{player.archetype.thTitle}</span>
@@ -324,8 +335,8 @@ export default function LeaderboardView({
                   setAwardSearchTerm(event.target.value);
                   setAwardPage(0);
                 }}
-                placeholder="ค้นหารหัสในรายชื่อผู้ได้รับรางวัล..."
-                aria-label="ค้นหารหัสผู้ได้รับรางวัล"
+                placeholder="ค้นหาชื่อเล่นหรือรหัสพนักงาน..."
+                aria-label="ค้นหาชื่อเล่นหรือรหัสผู้ได้รับรางวัล"
               />
               <span>พบ {filteredAwardWinners.length.toLocaleString('th-TH')} รายชื่อ</span>
             </div>
@@ -334,7 +345,10 @@ export default function LeaderboardView({
               {visibleAwardWinners.length > 0 ? visibleAwardWinners.map((winner) => (
                 <div className="lb-award-modal-row" key={winner.code}>
                   <span className="lb-award-modal-rank">{formatAwardRank(winner.rank)}</span>
-                  <strong>{winner.code}</strong>
+                  <div className="lb-award-modal-person">
+                    <strong>{getParticipantNickname(winner.code) || winner.code}</strong>
+                    {getParticipantNickname(winner.code) && <small>รหัส {winner.code}</small>}
+                  </div>
                   <span className="lb-award-modal-metric">{winner.metric}</span>
                 </div>
               )) : (
