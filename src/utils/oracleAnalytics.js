@@ -99,7 +99,8 @@ export function classifyHit(pick, winning) {
   const wNum = Number.parseInt(winning, 10);
   if (Math.abs(pNum - wNum) === 1) return 'near';
   if (pick[0] === winning[1] && pick[1] === winning[0]) return 'swapped';
-  if (pick[1] === winning[1]) return 'tail';
+  const matchingPositions = Number(pick[0] === winning[0]) + Number(pick[1] === winning[1]);
+  if (matchingPositions === 1) return 'oneDigit';
   return 'miss';
 }
 
@@ -251,7 +252,7 @@ function buildPersonalizedOracle(stats) {
     exactCount,
     nearCount,
     swappedCount,
-    tailCount,
+    oneDigitCount,
     archetypeKey,
   } = stats;
 
@@ -294,7 +295,7 @@ function buildPersonalizedOracle(stats) {
     : `คุณลงบันทึกในเวลา ${avgTimeLabel} (${ritual.label}); ต้องมีข้อมูลเพิ่มจึงจะเห็นจังหวะประจำได้ชัดขึ้น.`;
 
   const resultObservation = hasDrawResults
-    ? `เมื่อเทียบกับผลที่บันทึกไว้: ตรงเป๊ะ ${exactCount} ครั้ง, เฉียด ${nearCount} ครั้ง, สลับหลัก ${swappedCount} ครั้ง และเลขหลักหน่วยตรงกัน ${tailCount} ครั้ง.`
+    ? `เมื่อเทียบกับผลที่บันทึกไว้: ตรงเป๊ะ ${exactCount} ครั้ง, เฉียด ${nearCount} ครั้ง, สลับหลัก ${swappedCount} ครั้ง และถูก 1 หลัก ${oneDigitCount} ครั้ง.`
     : 'ยังไม่มีผลรางวัลที่เชื่อมกับรอบเหล่านี้ จึงไม่นำความแม่นยำมาเป็นข้อสรุป.';
 
   // This is an entertainment reading of in-game choices, not a judgment of real personality.
@@ -413,7 +414,9 @@ export function computeOracleProfile(empCode, rounds) {
   }
 
   const totalHours = history.reduce((sum, h) => sum + h.hour, 0);
-  const avgHour = totalRounds ? totalHours / totalRounds : 12;
+  // Each joined round contributes one equally weighted time observation.
+  const participationWeight = totalRounds;
+  const avgHour = participationWeight ? totalHours / participationWeight : 12;
   const avgTimeLabel = formatAvgHourLabel(avgHour);
   const ritual = getRitualTimeHabit(avgHour);
 
@@ -473,7 +476,7 @@ export function computeOracleProfile(empCode, rounds) {
   const exactCount = history.filter((h) => h.result === 'exact').length;
   const nearCount = history.filter((h) => h.result === 'near').length;
   const swappedCount = history.filter((h) => h.result === 'swapped').length;
-  const tailCount = history.filter((h) => h.result === 'tail').length;
+  const oneDigitCount = history.filter((h) => h.result === 'oneDigit').length;
 
   const priority = { exact: 4, near: 3, swapped: 2, tail: 1, miss: 0, pending: 0 };
   const highlights = [...history]
@@ -490,7 +493,7 @@ export function computeOracleProfile(empCode, rounds) {
     Math.round(participationPct * 0.65 + (maxStreak / Math.max(1, totalDrawsInYear)) * 35)
   );
   const luckRaw = hasDrawResults
-    ? exactCount * 22 + nearCount * 10 + swappedCount * 8 + tailCount * 3
+    ? exactCount * 22 + nearCount * 10 + swappedCount * 8 + oneDigitCount * 3
     : Math.min(76, 26 + totalRounds * 5 + doublesCount * 8 + favoriteLastDigitCount * 4);
   const luckScore = Math.min(100, Math.max(24, luckRaw));
 
@@ -533,7 +536,7 @@ export function computeOracleProfile(empCode, rounds) {
     exactCount,
     nearCount,
     swappedCount,
-    tailCount,
+    oneDigitCount,
     highlights,
     dna: {
       loyalty: loyaltyScore,
@@ -613,18 +616,11 @@ function selectTopAwardWinners(candidates, { compare, tieKey, metric }) {
   const sorted = [...candidates].sort(
     (a, b) => compare(a, b) || a.emp.id.localeCompare(b.emp.id)
   );
-  if (sorted.length === 0) return [];
-
-  const cutoff = sorted[Math.min(2, sorted.length - 1)];
-  const cutoffKey = tieKey(cutoff);
-  const selected = sorted.filter(
-    (player, index) => index < 3 || tieKey(player) === cutoffKey
-  );
 
   let previousKey = null;
   let currentRank = 0;
 
-  return selected.map((player, index) => {
+  return sorted.map((player, index) => {
     const currentKey = tieKey(player);
     if (index === 0 || currentKey !== previousKey) {
       currentRank = index + 1;
@@ -649,12 +645,12 @@ export function buildLeaderboardData(selections = {}, archives = [], drawResults
   const hasDrawResults = profiles.some((p) => p.hasDrawResults);
 
   const scored = profiles.map((p) => {
-    const nearMissScore = p.nearCount * 10 + p.swappedCount * 8 + p.tailCount * 3;
+    const nearMissScore = p.nearCount * 10 + p.swappedCount * 8 + p.oneDigitCount * 3;
     const luckPoints =
       p.exactCount * 35 +
       p.nearCount * 14 +
       p.swappedCount * 12 +
-      p.tailCount * 4 +
+      p.oneDigitCount * 4 +
       p.totalRounds * 3 +
       p.maxStreak * 2;
     return {
@@ -674,15 +670,15 @@ export function buildLeaderboardData(selections = {}, archives = [], drawResults
   );
 
   const topPrecision = selectTopAwardWinners(
-    scored.filter((p) => p.exactCount > 0 || p.nearCount > 0 || p.swappedCount > 0),
+    scored.filter((p) => p.exactCount > 0 || p.nearCount > 0 || p.swappedCount > 0 || p.oneDigitCount > 0),
     {
       compare: (a, b) =>
         b.exactCount - a.exactCount ||
         b.nearCount - a.nearCount ||
         b.swappedCount - a.swappedCount ||
-        b.totalRounds - a.totalRounds,
-      tieKey: (p) => [p.exactCount, p.nearCount, p.swappedCount].join(':'),
-      metric: (p) => `ตรงเป๊ะ ${p.exactCount} • เฉียด ${p.nearCount} • สลับหลัก ${p.swappedCount}`,
+        b.oneDigitCount - a.oneDigitCount,
+      tieKey: (p) => [p.exactCount, p.nearCount, p.swappedCount, p.oneDigitCount].join(':'),
+      metric: (p) => `ตรงเป๊ะ ${p.exactCount} • เฉียด ${p.nearCount} • สลับหลัก ${p.swappedCount} • ถูก 1 หลัก ${p.oneDigitCount}`,
     }
   );
 
@@ -693,20 +689,20 @@ export function buildLeaderboardData(selections = {}, archives = [], drawResults
         Number(a.exactCount > 0) - Number(b.exactCount > 0) ||
         b.nearMissScore - a.nearMissScore ||
         b.nearCount - a.nearCount ||
-        b.swappedCount - a.swappedCount ||
-        b.totalRounds - a.totalRounds,
+        b.swappedCount - a.swappedCount,
       tieKey: (p) => [
         p.exactCount > 0 ? 1 : 0,
         p.nearMissScore,
         p.nearCount,
         p.swappedCount,
+        p.oneDigitCount,
       ].join(':'),
-      metric: (p) => `เฉียด ${p.nearCount} • สลับหลัก ${p.swappedCount} • เลขท้ายตรง ${p.tailCount} รอบ`,
+      metric: (p) => `เฉียด ${p.nearCount} • สลับหลัก ${p.swappedCount} • ถูก 1 หลัก ${p.oneDigitCount} รอบ`,
     }
   );
 
   const topStreak = selectTopAwardWinners(scored, {
-    compare: (a, b) => b.maxStreak - a.maxStreak || b.totalRounds - a.totalRounds,
+    compare: (a, b) => b.maxStreak - a.maxStreak,
     tieKey: (p) => String(p.maxStreak),
     metric: (p) => `${p.maxStreak} งวดติด (${p.totalRounds} งวด)`,
   });
@@ -714,9 +710,7 @@ export function buildLeaderboardData(selections = {}, archives = [], drawResults
   const topLoyal = selectTopAwardWinners(
     scored.filter((p) => p.hasRepeats),
     {
-      compare: (a, b) =>
-        b.signature.count - a.signature.count ||
-        b.totalRounds - a.totalRounds,
+      compare: (a, b) => b.signature.count - a.signature.count,
       tieKey: (p) => String(p.signature.count),
       metric: (p) => `เลขเดิม ${p.signature.num} • เลือกซ้ำ ${p.signature.count} รอบ`,
     }
@@ -725,16 +719,15 @@ export function buildLeaderboardData(selections = {}, archives = [], drawResults
   const topExplorer = selectTopAwardWinners(scored, {
     compare: (a, b) =>
       b.uniqueCount - a.uniqueCount ||
-      b.uniqueRatio - a.uniqueRatio ||
-      b.totalRounds - a.totalRounds,
-    tieKey: (p) => String(p.uniqueCount),
+      b.uniqueRatio - a.uniqueRatio,
+    tieKey: (p) => `${p.uniqueCount}:${p.uniqueRatio}`,
     metric: (p) => `เปลี่ยนเลข ${p.uniqueCount} แบบ (${p.uniqueRatio}% ของงวด)`,
   });
 
   const topFastest = selectTopAwardWinners(scored, {
-    compare: (a, b) => a.avgHour - b.avgHour || b.totalRounds - a.totalRounds,
-    tieKey: (p) => String(Math.round(p.avgHour * 60)),
-    metric: (p) => `เวลาเฉลี่ย ${p.avgTimeLabel}`,
+    compare: (a, b) => Math.round(a.avgHour * 60) - Math.round(b.avgHour * 60) || b.totalRounds - a.totalRounds,
+    tieKey: (p) => `${Math.round(p.avgHour * 60)}:${p.totalRounds}`,
+    metric: (p) => `เฉลี่ย ${p.avgTimeLabel} • ร่วม ${p.totalRounds} งวด`,
   });
 
   const awards = [
@@ -742,15 +735,15 @@ export function buildLeaderboardData(selections = {}, archives = [], drawResults
       id: 'heartbreak',
       icon: '💔',
       title: 'ใกล้ผลรางวัลที่สุด',
-      subtitle: 'ได้จากเลขที่เฉียด กลับหลัก หรือเลขท้ายตรงกับผลรางวัล',
+      subtitle: 'ได้จากเลขที่เฉียด กลับหลัก หรือมีตัวเลขตรงตำแหน่ง 1 หลัก',
       winners: topHeartbreak,
-      emptyNote: hasDrawResults ? 'ยังไม่มีเลขเฉียด สลับหลัก หรือเลขท้ายตรงในผลที่บันทึก' : 'รอเชื่อมผลรางวัลที่ประกาศแล้ว',
+      emptyNote: hasDrawResults ? 'ยังไม่มีเลขเฉียด สลับหลัก หรือถูก 1 หลักในผลที่บันทึก' : 'รอเชื่อมผลรางวัลที่ประกาศแล้ว',
     },
     {
       id: 'precision',
       icon: '🎯',
       title: 'แม่นยำที่สุด',
-      subtitle: 'นับเลขตรงเป๊ะก่อน ตามด้วยเฉียดและสลับหลัก',
+      subtitle: 'เรียงจากตรงเป๊ะ เฉียด สลับหลัก และถูก 1 หลัก',
       winners: topPrecision,
       emptyNote: hasDrawResults ? 'ยังไม่มีเลขตรงเป๊ะหรือใกล้เคียงในผลที่บันทึก' : 'รอเชื่อมผลรางวัลที่ประกาศแล้ว',
     },
@@ -782,7 +775,7 @@ export function buildLeaderboardData(selections = {}, archives = [], drawResults
       id: 'clutch',
       icon: '🌙',
       title: 'คนไวสุด',
-      subtitle: 'มีเวลาเฉลี่ยที่เข้ามาเลือกเลขเร็วที่สุด',
+      subtitle: 'เฉลี่ยจากทุกงวดที่เข้าร่วม • เวลาเท่ากันให้คนที่ร่วมมากกว่ามาก่อน',
       winners: topFastest,
       emptyNote: 'ยังไม่มีข้อมูล',
     },
