@@ -1,4 +1,4 @@
-import { normalizeParticipantCode } from '../participantRoster';
+import { EXCLUDED_PARTICIPANT_SET, normalizeParticipantCode } from '../participantRoster';
 
 export const TAROT_ARCHETYPES = {
   sovereign: {
@@ -362,6 +362,7 @@ export function listParticipantsWithHistory(rounds) {
   const counts = new Map();
   rounds.forEach((round) => {
     round.picks.forEach((p) => {
+      if (!p.code || EXCLUDED_PARTICIPANT_SET.has(normalizeParticipantCode(p.code))) return;
       counts.set(p.code, (counts.get(p.code) || 0) + 1);
     });
   });
