@@ -42,7 +42,6 @@ export const EXPECTED_PARTICIPANTS = Object.freeze([
   '30572',
   '30074',
   '30245',
-  'IL201',
 ]);
 
 export const normalizeParticipantCode = (value) => (
@@ -50,6 +49,10 @@ export const normalizeParticipantCode = (value) => (
 );
 
 export const EXPECTED_PARTICIPANT_SET = new Set(EXPECTED_PARTICIPANTS);
+
+// Test accounts stay in historical Firebase data but are excluded from official views.
+export const EXCLUDED_PARTICIPANT_CODES = Object.freeze(['IL201']);
+export const EXCLUDED_PARTICIPANT_SET = new Set(EXCLUDED_PARTICIPANT_CODES);
 
 export const isExpectedParticipant = (value) => (
   EXPECTED_PARTICIPANT_SET.has(normalizeParticipantCode(value))
