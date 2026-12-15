@@ -2154,3 +2154,216 @@
     grid-template-columns: 1fr;
   }
 }
+
+
+/* Year 2570 horoscope layout: clearer hierarchy, four balanced topic cards. */
+.oracle-reading-evidence {
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+
+.oracle-reading-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.oracle-reading-heading > span {
+  color: #ffd475;
+  font-size: 1.45rem;
+  line-height: 1;
+}
+
+.oracle-reading-heading .oracle-block-heading {
+  margin: 0;
+}
+
+.oracle-reading-heading p {
+  margin: 2px 0 0;
+  color: #b9aee0;
+  font-size: 0.74rem;
+}
+
+.oracle-reading-evidence .oracle-block-text {
+  font-size: 0.83rem;
+  line-height: 1.6;
+}
+
+.oracle-reading-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.oracle-reading-facts span {
+  display: inline-flex;
+  padding: 5px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 212, 117, 0.2);
+  background: rgba(255, 212, 117, 0.07);
+  color: #e8defb;
+  font-size: 0.68rem;
+}
+
+.oracle-fortune-overview {
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.oracle-fortune-kicker {
+  margin: 0 0 4px;
+  color: #99ecff;
+  font-size: 0.66rem;
+  letter-spacing: 0.16em;
+  font-weight: 800;
+}
+
+.oracle-fortune-overview > .oracle-block-heading {
+  font-size: 1.08rem;
+  margin-bottom: 7px;
+}
+
+.oracle-fortune-overview > .oracle-block-text {
+  font-size: 0.84rem;
+  line-height: 1.6;
+  margin-bottom: 12px;
+}
+
+.oracle-fortune-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.oracle-fortune-card {
+  min-width: 0;
+  border: 1px solid rgba(255, 212, 117, 0.2);
+  border-radius: 12px;
+  padding: 12px;
+  background: rgba(19, 10, 58, 0.38);
+}
+
+.oracle-fortune-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid rgba(255, 212, 117, 0.14);
+  margin-bottom: 8px;
+}
+
+.oracle-fortune-card-head span {
+  color: #ffd475;
+  font-size: 1.2rem;
+}
+
+.oracle-fortune-card-head h3 {
+  margin: 0;
+  color: #fff1c6;
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+
+.oracle-fortune-omen {
+  color: #99ecff;
+  font-size: 0.78rem;
+  line-height: 1.55;
+  font-weight: 750;
+  margin: 0 0 6px;
+}
+
+.oracle-fortune-advice {
+  color: #ede6fa;
+  font-size: 0.75rem;
+  line-height: 1.62;
+  margin: 0;
+}
+
+.oracle-fortune-lucky {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 2px 12px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 212, 117, 0.32);
+  border-radius: 11px;
+  background: linear-gradient(110deg, rgba(255, 212, 117, 0.1), rgba(153, 236, 255, 0.06));
+}
+
+.oracle-fortune-lucky span {
+  color: #ffe4a3;
+  font-size: 0.75rem;
+  font-weight: 750;
+}
+
+.oracle-fortune-lucky strong {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  color: #ffd475;
+  font-family: var(--font-mystic);
+  font-size: 1.8rem;
+  letter-spacing: 0.12em;
+}
+
+.oracle-fortune-lucky small {
+  color: #c5bce6;
+  font-size: 0.66rem;
+}
+
+.oracle-fortune-disclaimer {
+  color: #b9aee0;
+  font-size: 0.67rem;
+  line-height: 1.5;
+  margin: 9px 0 0;
+}
+
+.oracle-history-archive-date {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 3px;
+  font-weight: 700;
+}
+
+.oracle-history-archive-date small {
+  color: #b9aee0;
+  font-size: 0.66rem;
+  font-weight: 400;
+}
+
+.oracle-history-unlinked {
+  color: #d1c7e6;
+  font-size: 0.74rem;
+  white-space: nowrap;
+}
+
+@media (max-width: 780px) {
+  .oracle-finale-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .oracle-fortune-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .oracle-fortune-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .oracle-fortune-card {
+    padding: 11px;
+  }
+
+  .oracle-fortune-lucky {
+    grid-template-columns: 1fr auto;
+  }
+
+  .oracle-table {
+    min-width: 680px;
+  }
+}
