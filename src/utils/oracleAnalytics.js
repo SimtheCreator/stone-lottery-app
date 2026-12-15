@@ -745,7 +745,7 @@ export function buildLeaderboardData(selections = {}, archives = [], drawResults
       title: 'ใกล้ผลรางวัลที่สุด',
       subtitle: 'ได้จากเลขที่เฉียด กลับหลัก หรือเลขหลักหน่วยตรงกับผลรางวัล',
       winners: topHeartbreak,
-      emptyNote: hasDrawResults ? 'ยังไม่มีผู้เฉียดในผลงวดที่บันทึก' : 'รอเชื่อมผลงวดที่ประกาศแล้ว',
+      emptyNote: hasDrawResults ? 'ยังไม่มีเลขเฉียด สลับหลัก หรือหลักหน่วยตรงในผลที่บันทึก' : 'รอเชื่อมผลรางวัลที่ประกาศแล้ว',
     },
     {
       id: 'precision',
@@ -753,7 +753,7 @@ export function buildLeaderboardData(selections = {}, archives = [], drawResults
       title: 'แม่นยำที่สุด',
       subtitle: 'นับเลขตรงเป๊ะก่อน ตามด้วยเฉียดและสลับหลัก',
       winners: topPrecision,
-      emptyNote: hasDrawResults ? 'ยังไม่มีผู้ตรงเลขในผลงวดที่บันทึก' : 'รอเชื่อมผลงวดที่ประกาศแล้ว',
+      emptyNote: hasDrawResults ? 'ยังไม่มีเลขตรงเป๊ะหรือใกล้เคียงในผลที่บันทึก' : 'รอเชื่อมผลรางวัลที่ประกาศแล้ว',
     },
     {
       id: 'streak',
