@@ -527,7 +527,7 @@ function DrawResultPanel({ results, archives, onSave }) {
           <div className="admin-section-title">{editingResultDate ? 'แก้ไขผล / ผูก Archive' : 'บันทึกผลงวดรัฐบาล'}</div>
           <p>ต้องเลือก Archive ที่เป็นงวดเดียวกันโดยตรง ระบบจะไม่นำวันที่ใกล้เคียงมาเดาแทน</p>
         </div>
-        <span>{results.length} งวด</span>
+        <span>{results.filter((result) => result.archiveStatus === 'linked').length}/{results.length} งวดผูก Archive แล้ว</span>
       </div>
 
       <form className="draw-result-form" onSubmit={handleSubmit}>
@@ -617,7 +617,7 @@ function DrawResultPanel({ results, archives, onSave }) {
       </form>
 
       <div className="draw-result-list">
-        {results.length ? results.slice(0, 12).map((result) => {
+        {results.length ? results.map((result) => {
           const linkedArchive = sortedArchives.find((archive) => archive.id === result.archiveId);
           const isLinked = result.archiveStatus === 'linked' && linkedArchive;
           return (
