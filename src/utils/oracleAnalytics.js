@@ -731,7 +731,7 @@ export function buildLeaderboardData(selections = {}, archives = [], drawResults
     metric: (p) => `เปลี่ยนเลข ${p.uniqueCount} แบบ (${p.uniqueRatio}% ของงวด)`,
   });
 
-  const topLateClutch = selectTopAwardWinners(scored, {
+  const topFastest = selectTopAwardWinners(scored, {
     compare: (a, b) => a.avgHour - b.avgHour || b.totalRounds - a.totalRounds,
     tieKey: (p) => String(Math.round(p.avgHour * 60)),
     metric: (p) => `เวลาเฉลี่ย ${p.avgTimeLabel}`,
@@ -783,7 +783,7 @@ export function buildLeaderboardData(selections = {}, archives = [], drawResults
       icon: '🌙',
       title: 'คนไวสุด',
       subtitle: 'มีเวลาเฉลี่ยที่เข้ามาเลือกเลขเร็วที่สุด',
-      winners: topLateClutch,
+      winners: topFastest,
       emptyNote: 'ยังไม่มีข้อมูล',
     },
   ];
