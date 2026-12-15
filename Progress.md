@@ -192,7 +192,7 @@
 - Vercel Preview ของ PR #8 รายงานสถานะ Ready ก่อน merge
 
 
-## Milestone: Explicit Draw Result ↔ Archive Linking (PR in progress)
+## Milestone: Explicit Draw Result ↔ Archive Linking
 
 - ยกเลิกการจับคู่ผลรางวัลกับ Archive ด้วยวันที่ใกล้เคียงโดยอัตโนมัติทั้งใน API และ Leaderboard
 - เพิ่ม `archiveId` เป็นความสัมพันธ์ชัดเจนระหว่างเอกสารผลรางวัลกับ `round_archives`; Archive หนึ่งรายการผูกกับผลรางวัลได้เพียงหนึ่งงวด และผลรางวัลหนึ่งงวดเลือก Archive เดียว
@@ -203,4 +203,5 @@
 - ปรับ API GET ให้คำนวณรายชื่อผู้ถูกใหม่จาก Archive ID ที่ผูกไว้โดยตรง ไม่ใช้ค่าจำนวนผู้ถูกเดิมที่อาจคำนวณจากกระดานผิดงวด
 - ปรับ Public results ให้ส่ง archiveId/archiveStatus และ analytics ให้เอาผลไปผูกกับ round ที่มี ID ตรงกันเท่านั้น
 - ไม่แก้ไขหรือลบเอกสาร Archive หรือผลรางวัลเดิมโดยอัตโนมัติ; การผูกย้อนหลังต้องให้ Admin เลือกและตรวจ preview เอง
-- อยู่บน branch `fix/explicit-archive-result-linking-v2`; รอ Vercel Preview และ review ก่อน merge
+- รวมเข้า `main` ผ่าน PR #9 (`Require explicit archive links for accurate historical results`) ด้วย squash commit `604ee65ab788b30bc6ea6ec9e5ab55f059ceba18`
+- Vercel Preview ของ PR #9 รายงานสถานะ Ready ก่อน merge; Production deployment ของ commit merge กำลังตรวจสอบ
