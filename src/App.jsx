@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { addDoc, doc, onSnapshot, runTransaction, serverTimestamp } from 'firebase/firestore';
 import { archivesCol, db, logsCol, selectionsCol } from './firebase';
 import StoneBoard from './components/StoneBoard';
+import OracleWrapped from './components/OracleWrapped';
+import LeaderboardView from './components/LeaderboardView';
 import { EXPECTED_PARTICIPANTS, EXPECTED_PARTICIPANT_SET, normalizeParticipantCode } from './participantRoster';
 
 const INITIAL_LOGS = [
@@ -914,12 +916,29 @@ function RitualNotice({ notice, onClose }) {
   );
 }
 
+const getInitialView = () => {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    if (window.location.hash === '#oracle' || params.get('view') === 'oracle') {
+      return 'oracle';
+    }
+    if (window.location.hash === '#leaderboard' || params.get('view') === 'leaderboard') {
+      return 'leaderboard';
+    }
+  } catch {
+    // ignore URL parsing errors
+  }
+  return 'main';
+};
+
 function App() {
+  const [activeView, setActiveView] = useState(getInitialView);
   const [selections, setSelections] = useState({});
   const [logs, setLogs] = useState(INITIAL_LOGS);
   const [archives, setArchives] = useState([]);
   const [checkins, setCheckins] = useState([]);
   const [drawResults, setDrawResults] = useState([]);
+  const [publicDrawResults, setPublicDrawResults] = useState([]);
   const [currentUser, setCurrentUser] = useState(getSavedParticipant);
   const [isJoined, setIsJoined] = useState(() => EXPECTED_PARTICIPANT_SET.has(getSavedParticipant()));
   const [isAdminOpen, setIsAdminOpen] = useState(false);
@@ -1235,6 +1254,48 @@ function App() {
       window.clearInterval(interval);
     };
   }, [adminPassword, isAdminOpen, refreshCheckins, refreshDrawResults]);
+
+  useEffect(() => {
+    if (activeView !== 'oracle' && activeView !== 'leaderboard') return undefined;
+
+    let cancelled = false;
+    fetch('/api/results?public=1', {
+      headers: { Accept: 'application/json' },
+      cache: 'no-store',
+    })
+      .then(async (response) => {
+        if (!response.ok) return null;
+        const contentType = response.headers.get('content-type') || '';
+        if (!contentType.includes('application/json')) return null;
+        return response.json();
+      })
+      .then((data) => {
+        if (!cancelled && data?.results) {
+          setPublicDrawResults(data.results);
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeView]);
+
+  const switchView = useCallback((nextView) => {
+    setActiveView(nextView);
+    try {
+      const nextHash = nextView === 'oracle'
+        ? '#oracle'
+        : nextView === 'leaderboard'
+          ? '#leaderboard'
+          : '';
+      if (window.location.hash !== nextHash) {
+        window.history.replaceState(null, '', nextHash || window.location.pathname + window.location.search);
+      }
+    } catch {
+      // ignore history errors
+    }
+  }, []);
 
   useEffect(() => {
     const unsubSel = onSnapshot(selectionsCol, (snap) => {
@@ -1756,9 +1817,69 @@ function App() {
       <header>
         <h1>🔮 มนตราเสี่ยงทาย 🔮</h1>
         <p>กิจกรรมทำนายตัวเลข 2 หลักเพื่อสะสมพลังโชคชะตาแห่ง MKTXCRC สายมู</p>
+        <div className="header-mode-actions" style={{ gap: '10px', flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            className={`header-oracle-btn ${activeView === 'oracle' ? 'active' : ''}`}
+            onClick={() => switchView(activeView === 'oracle' ? 'main' : 'oracle')}
+          >
+            {activeView === 'oracle' ? (
+              <>
+                <span className="header-oracle-back-icon" aria-hidden="true">←</span>
+                <span>กลับลานพิธีหลัก</span>
+              </>
+            ) : (
+              <>
+                <span className="header-oracle-sigil" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                    <polygon points="12,2 19,12 12,22 5,12" stroke="#ffd475" strokeWidth="1.8" fill="rgba(255,212,117,0.18)" />
+                    <circle cx="12" cy="12" r="2.6" fill="#99ecff" />
+                  </svg>
+                </span>
+                <span className="header-oracle-label">เปิดไพ่ตรวจดวงชะตา 2026</span>
+                <span className="header-oracle-badge">WRAPPED</span>
+              </>
+            )}
+          </button>
+
+          <button
+            type="button"
+            className={`header-oracle-btn ${activeView === 'leaderboard' ? 'active' : ''}`}
+            onClick={() => switchView(activeView === 'leaderboard' ? 'main' : 'leaderboard')}
+          >
+            {activeView === 'leaderboard' ? (
+              <>
+                <span className="header-oracle-back-icon" aria-hidden="true">←</span>
+                <span>กลับลานพิธีหลัก</span>
+              </>
+            ) : (
+              <>
+                <span className="header-oracle-sigil" aria-hidden="true">🏆</span>
+                <span className="header-oracle-label">Leader Board &amp; รางวัล</span>
+              </>
+            )}
+          </button>
+        </div>
       </header>
 
-      <main className={!isJoined ? 'container join-container' : 'ritual-shell'}>
+      {activeView === 'oracle' ? (
+        <OracleWrapped
+          selections={selections}
+          archives={archives}
+          drawResults={drawResults.length > 0 ? drawResults : publicDrawResults}
+          currentUser={currentUser}
+          onBackToMain={() => switchView('main')}
+        />
+      ) : activeView === 'leaderboard' ? (
+        <LeaderboardView
+          selections={selections}
+          archives={archives}
+          drawResults={drawResults.length > 0 ? drawResults : publicDrawResults}
+          onBackToMain={() => switchView('main')}
+          onOpenOracle={() => switchView('oracle')}
+        />
+      ) : (
+        <main className={!isJoined ? 'container join-container' : 'ritual-shell'}>
         {!isJoined ? (
           <div className="modal-content join-card" style={{ animation: 'none', position: 'relative' }}>
             <div className="join-rune">✦</div>
@@ -1804,7 +1925,8 @@ function App() {
             </div>
           </>
         )}
-      </main>
+        </main>
+      )}
 
       <button
         className="admin-reset-btn"
