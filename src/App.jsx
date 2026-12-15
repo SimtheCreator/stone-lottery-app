@@ -602,7 +602,10 @@ function AdminDashboard({ isOpen, onClose, selections, logs, archives, checkins,
       })
       .map((entry) => ({ code: normalizeParticipantCode(entry.name), status: 'เข้าพิธีแล้ว' })),
     ...claimedEntries
-      .filter((entry) => !EXPECTED_PARTICIPANT_SET.has(normalizeParticipantCode(entry.name)))
+      .filter((entry) => {
+        const code = normalizeParticipantCode(entry.name);
+        return !EXPECTED_PARTICIPANT_SET.has(code) && !EXCLUDED_PARTICIPANT_SET.has(code);
+      })
       .map((entry) => ({ code: normalizeParticipantCode(entry.name), status: `ผนึกหมายเลข ${entry.number}` })),
   ].filter((entry, index, all) => (
     entry.code && all.findIndex((candidate) => candidate.code === entry.code) === index
