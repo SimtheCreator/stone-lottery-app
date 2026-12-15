@@ -179,7 +179,12 @@ const isLocalPreview = () => (
 
 const getSavedParticipant = () => {
   try {
-    return normalizeParticipantCode(localStorage.getItem('lottery_currentUser'));
+    const savedCode = normalizeParticipantCode(localStorage.getItem('lottery_currentUser'));
+    if (EXCLUDED_PARTICIPANT_SET.has(savedCode)) {
+      localStorage.removeItem('lottery_currentUser');
+      return '';
+    }
+    return savedCode;
   } catch {
     return '';
   }
