@@ -166,7 +166,7 @@
 - Vercel Preview ของ PR #6 รายงานสถานะ Ready ก่อน merge; Production deployment ของ commit merge กำลังตรวจสอบ
 
 
-## Milestone: Historical Draw Result / Archive Reconciliation (PR in progress)
+## Milestone: Historical Draw Result / Archive Reconciliation
 
 - แก้การจับคู่ผลรางวัลกับ Archive จาก greedy scan ตามลำดับงวด เป็น global nearest-date matching โดยจัดคู่ที่ระยะห่างน้อยที่สุดก่อน และใช้ Archive/ผลรางวัลแต่ละรายการได้ครั้งเดียว เพื่อลดกรณี Archive ใกล้วันรางวัลกว่าถูกงวดเก่าดึงผลไปก่อน
 - กำหนด time window 14 วันไว้เหมือนเดิม และใช้เวลา draw 16:00 น. Asia/Bangkok เป็นจุดอ้างอิง
@@ -176,4 +176,5 @@
 - แก้ priority ของ highlight ให้ใช้ `oneDigit` แทน legacy `tail`
 - ตรวจ static checks ผ่าน และจำลองวันที่ 1 พ.ย. 2569 (16:00) เทียบ Archive 28 ต.ค. และ 2 พ.ย. พบว่า Archive 2 พ.ย. ใกล้ที่สุด (27 ชั่วโมงหลังผลออกรางวัล)
 - ยังไม่สามารถอ่าน raw participant rows ของ Firestore archive จากเครื่องมือนี้ จึงยังยืนยันจากฐานข้อมูลโดยตรงไม่ได้ว่า archive 2 พ.ย. มี record `30689 = 85`; API/Leaderboard จะรายงานตามข้อมูลจริงใน archive หลัง Deploy
-- อยู่บน branch `fix/historical-draw-result-archive-matching`; รอ Vercel Preview และ review ก่อน merge
+- รวมเข้า `main` ผ่าน PR #7 (`Reconcile draw results with the correct historical archive`) ด้วย squash commit `cedae163f0b1fadf9653f50cb53cd3b058488a76`
+- Vercel Preview ของ PR #7 รายงานสถานะ Ready ก่อน merge; Production deployment ของ commit merge กำลังตรวจสอบ
