@@ -230,7 +230,6 @@ function buildPersonalizedOracle(stats) {
     signature,
     hasRepeats,
     uniqueCount,
-    uniqueRatio,
     evenPct,
     oddPct,
     doublesCount,
@@ -247,7 +246,6 @@ function buildPersonalizedOracle(stats) {
   } = stats;
 
   const fullTrail = history.map((item) => item.pick);
-  const recentTrail = fullTrail.slice(-6).join(' → ');
   const historyFingerprint = fullTrail.join('-');
   const closeCount = nearCount + swappedCount + oneDigitCount;
   const matchedCount = exactCount + closeCount;
@@ -262,7 +260,7 @@ function buildPersonalizedOracle(stats) {
       : `เลขคู่–คี่สมดุล (${evenPct}% / ${oddPct}%)`;
   const rangeObservation = highCount === lowCount
     ? `เลือกเลขสองช่วงเท่ากัน (${lowCount} ต่อ ${highCount} งวด)`
-    : `เลือก${rangeName}มากกว่า (${Math.max(lowCount, highCount)} จาก ${totalRounds} งวด)`;
+    : `เลือกช่วง ${rangeName} มากกว่า (${Math.max(lowCount, highCount)} จาก ${totalRounds} งวด)`;
   const specialObservation = doublesCount > 0
     ? `พบเลขเบิ้ล ${doublesCount} ครั้ง (${doublesList.slice(0, 3).join(', ')})`
     : `เลขหลักหน่วยที่ปรากฏบ่อยสุดคือ ${favoriteLastDigit} (${favoriteLastDigitCount} ครั้ง)`;
@@ -271,7 +269,7 @@ function buildPersonalizedOracle(stats) {
     : 'ยังไม่มีผลรางวัลที่ยืนยันการผูกกับ Archive จึงยังไม่ใช้สถิติการถูกรางวัลในการอ่านดวง';
 
   const prophecyText = [
-    `โหราจารย์เปิดผังจากตัวเลขที่คุณเลือก ${totalRounds} งวด จากทั้งหมด ${totalDrawsInYear} งวดในบันทึกปี 2026`,
+    `โหราจารย์เปิดผังจากตัวเลขที่คุณเลือก ${totalRounds} จาก ${totalDrawsInYear} งวด (${participationPct}% ของงวดในบันทึกปี 2026)`,
     `ลายเซ็นตัวเลขของคุณคือ ${numberSignature}`,
     `ธาตุของตัวเลขเอนมาทาง ${paritySignature} และ${rangeObservation}`,
     specialObservation,
@@ -337,7 +335,7 @@ function buildPersonalizedOracle(stats) {
     { key: 'health', icon: '☾', title: 'สุขภาพและพลังใจ', omen: healthReading.omen, advice: healthReading.advice },
   ];
 
-  const forecastOverview = `คำพยากรณ์ปี 2570 ของคุณเปิดจากลายเซ็น ${hasRepeats ? `เลข ${signature.num}` : 'เลขที่เปลี่ยนไม่ซ้ำ'} และจังหวะการเลือก ${paritySignature.toLowerCase()} ภาพรวมคือปีแห่ง${hasRepeats ? 'การต่อยอดและสร้างความมั่นคง' : 'การเปิดรับโอกาสและเลือกเส้นทางให้ชัด'} โดยมีเลขเสริมชะตาเชิงสัญลักษณ์ ${luckyNumber2570} เป็นเครื่องเตือนใจให้ลงมืออย่างมีสติ`;
+  const forecastOverview = `${overallTone} ลายเซ็นอีกด้านของคุณคือ ${paritySignature.toLowerCase()} และการเลือกช่วง ${rangeName} โดยมีเลขเสริมชะตาเชิงสัญลักษณ์ ${luckyNumber2570} เป็นเครื่องเตือนใจให้เดินหน้าอย่างมีสติ`;
 
   const forecastText = [
     forecastOverview,
