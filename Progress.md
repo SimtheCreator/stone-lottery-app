@@ -180,7 +180,7 @@
 - Vercel Preview ของ PR #7 รายงานสถานะ Ready ก่อน merge; Production deployment ของ commit merge กำลังตรวจสอบ
 
 
-## Milestone: Three-Medal Award Cards & Fastest-Time Details (PR in progress)
+## Milestone: Three-Medal Award Cards & Fastest-Time Details
 
 - เปลี่ยนการจัดอันดับรางวัลพิเศษเป็น Dense Ranking: อันดับเสมอกันใช้เลขอันดับเดียวกัน และอันดับถัดไปเลื่อนทีละ 1 (เช่น 1, 2, 2, 3)
 - การ์ดรางวัลแสดงเฉพาะ 3 อันดับแรก โดยกลุ่มอันดับร่วมอยู่ใต้เหรียญเดียวกัน ไม่แสดงเลข #1/#2/#3 บนเหรียญ
@@ -188,4 +188,19 @@
 - พงศาวดารยังรวมคนอันดับร่วมอยู่ในกลุ่มเดียวกันและแบ่งหน้าตามกลุ่มอันดับ
 - รางวัลคนไวสุดแสดงจำนวนงวดที่ร่วม เวลาเฉลี่ย และเวลาเร็วที่สุดที่เคยเลือกของแต่ละคน
 - เปลี่ยนคำอธิบายเกณฑ์คะแนนจากส่วนพับได้เป็นข้อความแสดงค้างไว้ แบ่งเป็นรายการคะแนนที่สแกนอ่านได้ง่าย
-- อยู่บน branch `feature/three-medal-award-layout`; รอ Vercel Preview และ review ก่อน merge
+- รวมเข้า `main` ผ่าน PR #8 (`Simplify award medals and make scoring rules visible`) ด้วย squash commit `e9c2fdd07c548a03b3ce7eb8549a6f5cb15d6ff6`
+- Vercel Preview ของ PR #8 รายงานสถานะ Ready ก่อน merge
+
+
+## Milestone: Explicit Draw Result ↔ Archive Linking (PR in progress)
+
+- ยกเลิกการจับคู่ผลรางวัลกับ Archive ด้วยวันที่ใกล้เคียงโดยอัตโนมัติทั้งใน API และ Leaderboard
+- เพิ่ม `archiveId` เป็นความสัมพันธ์ชัดเจนระหว่างเอกสารผลรางวัลกับ `round_archives`; Archive หนึ่งรายการผูกกับผลรางวัลได้เพียงหนึ่งงวด และผลรางวัลหนึ่งงวดเลือก Archive เดียว
+- ผลรางวัลเก่าที่ไม่มี `archiveId` จะมีสถานะ `unlinked`; API ส่ง `matchedCount/claimedCount` เป็น null และ Leaderboard จะไม่เอาผลนั้นไปคำนวณ จนกว่า Admin จะยืนยัน Archive ที่ถูกต้อง
+- เพิ่ม dropdown เลือก Archive ใน Admin พร้อม preview รายชื่อผู้เลือกเลขที่ตรงกับเลขรางวัลก่อนกดยืนยัน
+- เพิ่มปุ่มแก้ไข/ผูก Archive ให้กับผลรางวัลเก่าที่ยังไม่ยืนยัน และแสดงสถานะจำนวนงวดที่ผูก Archive แล้ว
+- ปรับ API POST ให้ต้องส่ง Archive ID, ตรวจว่ามีอยู่จริง และป้องกัน Archive เดียวถูกใช้ซ้ำกับหลายผลรางวัล
+- ปรับ API GET ให้คำนวณรายชื่อผู้ถูกใหม่จาก Archive ID ที่ผูกไว้โดยตรง ไม่ใช้ค่าจำนวนผู้ถูกเดิมที่อาจคำนวณจากกระดานผิดงวด
+- ปรับ Public results ให้ส่ง archiveId/archiveStatus และ analytics ให้เอาผลไปผูกกับ round ที่มี ID ตรงกันเท่านั้น
+- ไม่แก้ไขหรือลบเอกสาร Archive หรือผลรางวัลเดิมโดยอัตโนมัติ; การผูกย้อนหลังต้องให้ Admin เลือกและตรวจ preview เอง
+- อยู่บน branch `fix/explicit-archive-result-linking-v2`; รอ Vercel Preview และ review ก่อน merge
