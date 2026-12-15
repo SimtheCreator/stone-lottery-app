@@ -171,12 +171,14 @@ const applyArchiveMatches = (results, archives) => {
 
 const readCurrentSelections = async (db) => {
   const snapshot = await db.collection(SELECTIONS_COLLECTION).get();
-  return snapshot.docs.map((document) => ({
-    id: document.id,
-    name: document.data().name || '',
-    number: document.data().number || document.id,
-    timestamp: timestampToIso(document.data().timestamp),
-  }));
+  return snapshot.docs
+    .map((document) => ({
+      id: document.id,
+      name: document.data().name || '',
+      number: document.data().number || document.id,
+      timestamp: timestampToIso(document.data().timestamp),
+    }))
+    .filter((selection) => String(selection.name).trim().toUpperCase() !== 'IL201');
 };
 
 export default async function handler(req, res) {
@@ -247,12 +249,20 @@ export default async function handler(req, res) {
 
     const resultRef = db.collection(RESULTS_COLLECTION).doc(drawDate);
     const existing = await resultRef.get();
-    const archiveSnapshot = await db.collection(ARCHIVES_COLLECTION).get();
+    const [archiveSnapshot, existingResultsSnapshot] = await Promise.all([
+      db.collection(ARCHIVES_COLLECTION).get(),
+      db.collection(RESULTS_COLLECTION).get(),
+    ]);
     const archives = archiveSnapshot.docs.map((document) => ({
       id: document.id,
       ...document.data(),
     }));
-    const archivedResult = applyArchiveMatches([{ drawDate, twoDigit }], archives)[0];
+    const resultsForMatching = existingResultsSnapshot.docs
+      .map(normalizeResult)
+      .filter((result) => result.drawDate !== drawDate);
+    resultsForMatching.push({ drawDate, twoDigit });
+    const enrichedResultsForMatching = applyArchiveMatches(resultsForMatching, archives);
+    const archivedResult = enrichedResultsForMatching.find((result) => result.drawDate === drawDate);
 
     const currentSelections = archivedResult
       ? []
