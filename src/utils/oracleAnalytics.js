@@ -718,7 +718,7 @@ export function buildLeaderboardData(selections = {}, archives = [], drawResults
         b.signature.count - a.signature.count ||
         b.totalRounds - a.totalRounds,
       tieKey: (p) => String(p.signature.count),
-      metric: (p) => `เลข ${p.signature.num} (${p.signature.count} งวด)`,
+      metric: (p) => `เลขเดิม ${p.signature.num} • เลือกซ้ำ ${p.signature.count} รอบ`,
     }
   );
 
@@ -728,11 +728,11 @@ export function buildLeaderboardData(selections = {}, archives = [], drawResults
       b.uniqueRatio - a.uniqueRatio ||
       b.totalRounds - a.totalRounds,
     tieKey: (p) => String(p.uniqueCount),
-    metric: (p) => `${p.uniqueCount} เลขไม่ซ้ำ (${p.uniqueRatio}%)`,
+    metric: (p) => `เปลี่ยนเลข ${p.uniqueCount} แบบ (${p.uniqueRatio}% ของงวด)`,
   });
 
   const topLateClutch = selectTopAwardWinners(scored, {
-    compare: (a, b) => b.avgHour - a.avgHour || b.totalRounds - a.totalRounds,
+    compare: (a, b) => a.avgHour - b.avgHour || b.totalRounds - a.totalRounds,
     tieKey: (p) => String(Math.round(p.avgHour * 60)),
     metric: (p) => `เฉลี่ย ${p.avgTimeLabel}`,
   });
@@ -765,10 +765,10 @@ export function buildLeaderboardData(selections = {}, archives = [], drawResults
     {
       id: 'loyal',
       icon: '🗿',
-      title: 'ยึดเลขเดิมมากที่สุด',
-      subtitle: 'มีเลขที่เลือกซ้ำมากที่สุด',
+      title: 'ไม่ท้อกับเลขเดิมมากที่สุด',
+      subtitle: 'กลับมาเลือกเลขเดิมซ้ำบ่อยที่สุด',
       winners: topLoyal,
-      emptyNote: 'ยังไม่มีใครเลือกเลขซ้ำเลย',
+      emptyNote: 'ยังไม่มีข้อมูลการเลือกเลขซ้ำ',
     },
     {
       id: 'explorer',
@@ -781,8 +781,8 @@ export function buildLeaderboardData(selections = {}, archives = [], drawResults
     {
       id: 'clutch',
       icon: '🌙',
-      title: 'เลือกเลขช้าที่สุด',
-      subtitle: 'เทียบจากเวลาเลือกเลขเฉลี่ยของแต่ละคน',
+      title: 'คนไวสุด',
+      subtitle: 'มีเวลาเฉลี่ยในการเลือกเลขเร็วที่สุด',
       winners: topLateClutch,
       emptyNote: 'ยังไม่มีข้อมูล',
     },
