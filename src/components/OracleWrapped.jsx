@@ -135,7 +135,7 @@ function ResultBadge({ result }) {
   if (result === 'exact') return <span className="oracle-badge oracle-badge-exact">ตรงเป๊ะ</span>;
   if (result === 'near') return <span className="oracle-badge oracle-badge-near">เฉียด 1 แต้ม</span>;
   if (result === 'swapped') return <span className="oracle-badge oracle-badge-swapped">สลับหลัก</span>;
-  if (result === 'tail') return <span className="oracle-badge oracle-badge-tail">เลขท้ายตรง</span>;
+  if (result === 'oneDigit') return <span className="oracle-badge oracle-badge-tail">ถูก 1 หลัก</span>;
   if (result === 'pending') return <span style={{ color: '#b9aee0', fontSize: '0.8rem' }}>รอผลงวด</span>;
   return <span style={{ color: '#9c92c4', fontSize: '0.8rem' }}>—</span>;
 }
