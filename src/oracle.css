@@ -2367,3 +2367,37 @@
     min-width: 680px;
   }
 }
+
+
+.oracle-stat-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.oracle-stat-grid-4 .oracle-stat-card {
+  min-width: 0;
+  padding: 13px 10px;
+}
+
+.oracle-stat-grid-4 .oracle-stat-label {
+  font-size: 0.72rem;
+}
+
+.oracle-stat-grid-4 .oracle-stat-sub {
+  font-size: 0.68rem;
+  line-height: 1.45;
+}
+
+@media (max-width: 760px) {
+  .oracle-stat-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 420px) {
+  .oracle-stat-grid-4 {
+    grid-template-columns: 1fr;
+  }
+}
