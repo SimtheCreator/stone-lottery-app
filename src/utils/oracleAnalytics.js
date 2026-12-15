@@ -743,7 +743,7 @@ export function buildLeaderboardData(selections = {}, archives = [], drawResults
       id: 'precision',
       icon: '🎯',
       title: 'แม่นยำที่สุด',
-      subtitle: 'นับเลขตรงเป๊ะก่อน ตามด้วยเฉียดและสลับหลัก',
+      subtitle: 'เรียงจากตรงเป๊ะ เฉียด สลับหลัก และถูก 1 หลัก',
       winners: topPrecision,
       emptyNote: hasDrawResults ? 'ยังไม่มีเลขตรงเป๊ะหรือใกล้เคียงในผลที่บันทึก' : 'รอเชื่อมผลรางวัลที่ประกาศแล้ว',
     },
