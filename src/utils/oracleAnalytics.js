@@ -436,6 +436,11 @@ export function computeOracleProfile(empCode, rounds) {
   const participationWeight = totalRounds;
   const avgHour = participationWeight ? totalHours / participationWeight : 12;
   const avgTimeLabel = formatAvgHourLabel(avgHour);
+  const fastestHour = history.reduce(
+    (fastest, item) => Math.min(fastest, item.hour),
+    Infinity
+  );
+  const fastestTimeLabel = formatAvgHourLabel(Number.isFinite(fastestHour) ? fastestHour : avgHour);
   const ritual = getRitualTimeHabit(avgHour);
 
   const freq = {};
@@ -528,6 +533,8 @@ export function computeOracleProfile(empCode, rounds) {
     maxStreak,
     avgHour,
     avgTimeLabel,
+    fastestHour,
+    fastestTimeLabel,
     ritual,
     signature,
     hasRepeats,
@@ -641,7 +648,7 @@ function selectTopAwardWinners(candidates, { compare, tieKey, metric }) {
   return sorted.map((player, index) => {
     const currentKey = tieKey(player);
     if (index === 0 || currentKey !== previousKey) {
-      currentRank = index + 1;
+      currentRank += 1;
     }
     previousKey = currentKey;
 
@@ -745,7 +752,7 @@ export function buildLeaderboardData(selections = {}, archives = [], drawResults
   const topFastest = selectTopAwardWinners(scored, {
     compare: (a, b) => Math.round(a.avgHour * 60) - Math.round(b.avgHour * 60) || b.totalRounds - a.totalRounds,
     tieKey: (p) => `${Math.round(p.avgHour * 60)}:${p.totalRounds}`,
-    metric: (p) => `เฉลี่ย ${p.avgTimeLabel} • ร่วม ${p.totalRounds} งวด`,
+    metric: (p) => `ร่วม ${p.totalRounds} ครั้ง • เฉลี่ย ${p.avgTimeLabel} • เร็วสุด ${p.fastestTimeLabel}`,
   });
 
   const awards = [
