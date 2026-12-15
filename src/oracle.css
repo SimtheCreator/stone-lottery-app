@@ -1811,3 +1811,75 @@
     transition: none;
   }
 }
+
+
+/* Employee nicknames on the leaderboard */
+.lb-podium-employee-id {
+  color: #c5bce6;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  margin: -1px 0 4px;
+}
+
+.lb-award-person {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  text-align: left;
+}
+
+.lb-award-person-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.lb-award-person-copy strong {
+  color: #fff6d6;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.lb-award-person-copy small {
+  color: #b9aee0;
+  font-size: 0.68rem;
+}
+
+.lb-employee-cell {
+  min-width: 130px;
+}
+
+.lb-employee-cell strong,
+.lb-employee-cell span {
+  display: block;
+}
+
+.lb-employee-cell strong {
+  color: #fff6d6;
+  font-weight: 700;
+}
+
+.lb-employee-cell span {
+  color: #b9aee0;
+  font-size: 0.68rem;
+  margin-top: 2px;
+}
+
+.lb-award-modal-person {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.lb-award-modal-person strong {
+  color: #fff6d6;
+  overflow-wrap: anywhere;
+}
+
+.lb-award-modal-person small {
+  color: #b9aee0;
+  font-size: 0.68rem;
+}
