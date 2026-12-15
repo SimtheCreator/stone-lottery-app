@@ -1925,3 +1925,53 @@
   margin: 5px 0 0;
   color: #b9aee0;
 }
+
+
+/* Paired comparison for opposite number-selection styles */
+.lb-award-pair {
+  grid-column: 1 / -1;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid rgba(255, 212, 117, 0.25);
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(91, 49, 148, 0.16), rgba(19, 10, 58, 0.22));
+}
+
+.lb-award-pair-heading {
+  margin: 0 0 12px;
+}
+
+.lb-award-pair-heading h3 {
+  margin: 0;
+  color: #fff6d6;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.lb-award-pair-heading p {
+  margin: 3px 0 0;
+  color: #b9aee0;
+  font-size: 0.74rem;
+}
+
+.lb-award-pair-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.lb-award-card-compare {
+  height: 100%;
+  border-color: rgba(255, 212, 117, 0.4);
+}
+
+@media (max-width: 720px) {
+  .lb-award-pair {
+    padding: 10px;
+  }
+
+  .lb-award-pair-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+}
