@@ -4,7 +4,7 @@ import { archivesCol, db, logsCol, selectionsCol } from './firebase';
 import StoneBoard from './components/StoneBoard';
 import OracleWrapped from './components/OracleWrapped';
 import LeaderboardView from './components/LeaderboardView';
-import { EXPECTED_PARTICIPANTS, EXPECTED_PARTICIPANT_SET, normalizeParticipantCode } from './participantRoster';
+import { EXPECTED_PARTICIPANTS, EXPECTED_PARTICIPANT_SET, EXCLUDED_PARTICIPANT_SET, normalizeParticipantCode } from './participantRoster';
 
 const INITIAL_LOGS = [
   { id: 0, text: '🔮 แท่นพิธีเริ่มต้นขึ้นแล้ว เลือกเลขนำโชคของคุณได้เลย...', type: 'info' },
@@ -179,7 +179,12 @@ const isLocalPreview = () => (
 
 const getSavedParticipant = () => {
   try {
-    return normalizeParticipantCode(localStorage.getItem('lottery_currentUser'));
+    const savedCode = normalizeParticipantCode(localStorage.getItem('lottery_currentUser'));
+    if (EXCLUDED_PARTICIPANT_SET.has(savedCode)) {
+      localStorage.removeItem('lottery_currentUser');
+      return '';
+    }
+    return savedCode;
   } catch {
     return '';
   }
@@ -596,10 +601,16 @@ function AdminDashboard({ isOpen, onClose, selections, logs, archives, checkins,
   const waitingRoster = rosterEntries.filter((entry) => entry.checkedIn && !entry.claimed);
   const unknownRoster = [
     ...checkedInEntries
-      .filter((entry) => !EXPECTED_PARTICIPANT_SET.has(normalizeParticipantCode(entry.name)))
+      .filter((entry) => {
+        const code = normalizeParticipantCode(entry.name);
+        return !EXPECTED_PARTICIPANT_SET.has(code) && !EXCLUDED_PARTICIPANT_SET.has(code);
+      })
       .map((entry) => ({ code: normalizeParticipantCode(entry.name), status: 'เข้าพิธีแล้ว' })),
     ...claimedEntries
-      .filter((entry) => !EXPECTED_PARTICIPANT_SET.has(normalizeParticipantCode(entry.name)))
+      .filter((entry) => {
+        const code = normalizeParticipantCode(entry.name);
+        return !EXPECTED_PARTICIPANT_SET.has(code) && !EXCLUDED_PARTICIPANT_SET.has(code);
+      })
       .map((entry) => ({ code: normalizeParticipantCode(entry.name), status: `ผนึกหมายเลข ${entry.number}` })),
   ].filter((entry, index, all) => (
     entry.code && all.findIndex((candidate) => candidate.code === entry.code) === index

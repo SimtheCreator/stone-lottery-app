@@ -1,4 +1,4 @@
-import { normalizeParticipantCode } from '../participantRoster';
+import { EXCLUDED_PARTICIPANT_SET, normalizeParticipantCode } from '../participantRoster';
 
 export const TAROT_ARCHETYPES = {
   sovereign: {
@@ -286,15 +286,15 @@ function buildPersonalizedOracle(stats) {
   const specialObservation = doublesCount > 0
     ? `มีเลขเบิ้ลในประวัติ ${doublesCount} ครั้ง ได้แก่ ${doublesList.slice(0, 4).join(', ')}.`
     : favoriteLastDigitCount > 1
-      ? `เลขท้ายที่พบซ้ำบ่อยที่สุดคือ ${favoriteLastDigit} จำนวน ${favoriteLastDigitCount} ครั้ง.`
-      : `เลขท้ายที่พบมากที่สุดคือ ${favoriteLastDigit} แต่ยังไม่เกิดการวนซ้ำเด่นชัด.`;
+      ? `เลขหลักหน่วยที่พบซ้ำบ่อยที่สุดคือ ${favoriteLastDigit} จำนวน ${favoriteLastDigitCount} ครั้ง.`
+      : `เลขหลักหน่วยที่พบมากที่สุดคือ ${favoriteLastDigit} แต่ยังไม่เกิดการวนซ้ำเด่นชัด.`;
 
   const rhythmObservation = totalRounds > 1
     ? `คุณเข้าร่วม ${totalRounds} จาก ${totalDrawsInYear} งวด (${participationPct}%) มีช่วงต่อเนื่องสูงสุด ${maxStreak} งวด และเวลาเลือกเฉลี่ย ${avgTimeLabel}.`
     : `คุณลงบันทึกในเวลา ${avgTimeLabel} (${ritual.label}); ต้องมีข้อมูลเพิ่มจึงจะเห็นจังหวะประจำได้ชัดขึ้น.`;
 
   const resultObservation = hasDrawResults
-    ? `เมื่อเทียบกับผลที่บันทึกไว้: ตรงเป๊ะ ${exactCount} ครั้ง, เฉียด ${nearCount} ครั้ง, สลับหลัก ${swappedCount} ครั้ง และตรงท้าย ${tailCount} ครั้ง.`
+    ? `เมื่อเทียบกับผลที่บันทึกไว้: ตรงเป๊ะ ${exactCount} ครั้ง, เฉียด ${nearCount} ครั้ง, สลับหลัก ${swappedCount} ครั้ง และเลขหลักหน่วยตรงกัน ${tailCount} ครั้ง.`
     : 'ยังไม่มีผลรางวัลที่เชื่อมกับรอบเหล่านี้ จึงไม่นำความแม่นยำมาเป็นข้อสรุป.';
 
   // This is an entertainment reading of in-game choices, not a judgment of real personality.
@@ -342,13 +342,13 @@ function buildPersonalizedOracle(stats) {
     focusForecastByArchetype[archetypeKey],
     timeAdviceMap[ritual.key],
     parityForecast,
-    `เลขเสริมชะตาเชิงสัญลักษณ์ของคุณคือ ${luckyNumber2570}; สร้างจากเลขท้าย ${favoriteLastDigit} และประวัติ ${recentTrail}.`,
+    `เลขเสริมชะตาเชิงสัญลักษณ์ของคุณคือ ${luckyNumber2570}; สร้างจากเลขหลักหน่วย ${favoriteLastDigit} และประวัติ ${recentTrail}.`,
     `คำทำนายฉบับนี้ผูกกับรหัสจารึก ${emp.id} และรูปแบบการเลือกเลขของคุณเท่านั้น ใช้เพื่อความบันเทิง ไม่ใช่การทำนายอนาคตจริง.`,
   ].join(' ');
 
   const auraAspect = hasRepeats
     ? `ศิลาจำหลักเลขคู่บุญ ${signature.num} • ${ritual.label}`
-    : `เส้นทางเลขไม่ซ้ำ ${uniqueCount}/${totalRounds} • รหัสท้าย ${favoriteLastDigit}`;
+    : `เส้นทางเลขไม่ซ้ำ ${uniqueCount}/${totalRounds} • เลขหลักหน่วยเด่น ${favoriteLastDigit}`;
 
   return {
     prophecyText,
@@ -362,6 +362,7 @@ export function listParticipantsWithHistory(rounds) {
   const counts = new Map();
   rounds.forEach((round) => {
     round.picks.forEach((p) => {
+      if (!p.code || EXCLUDED_PARTICIPANT_SET.has(normalizeParticipantCode(p.code))) return;
       counts.set(p.code, (counts.get(p.code) || 0) + 1);
     });
   });
@@ -682,7 +683,7 @@ export function buildLeaderboardData(selections = {}, archives = [], drawResults
         b.swappedCount - a.swappedCount ||
         b.totalRounds - a.totalRounds,
       tieKey: (p) => [p.exactCount, p.nearCount, p.swappedCount].join(':'),
-      metric: (p) => `ตรงเป๊ะ ${p.exactCount} • เฉียด ${p.nearCount}`,
+      metric: (p) => `ตรงเป๊ะ ${p.exactCount} • เฉียด ${p.nearCount} • สลับหลัก ${p.swappedCount}`,
     }
   );
 
@@ -701,7 +702,7 @@ export function buildLeaderboardData(selections = {}, archives = [], drawResults
         p.nearCount,
         p.swappedCount,
       ].join(':'),
-      metric: (p) => `เฉียด ${p.nearCount} • สลับหลัก ${p.swappedCount} • ท้าย ${p.tailCount}`,
+      metric: (p) => `เฉียด ${p.nearCount} • สลับหลัก ${p.swappedCount} • หลักหน่วยตรง ${p.tailCount}`,
     }
   );
 
@@ -741,48 +742,48 @@ export function buildLeaderboardData(selections = {}, archives = [], drawResults
     {
       id: 'heartbreak',
       icon: '💔',
-      title: 'ราชาแห่งความน่าเสียดาย',
-      subtitle: 'ลุ้นเฉียด 1 แต้ม / สลับหลัก / ตรงท้ายบ่อยที่สุด',
+      title: 'ใกล้ผลรางวัลที่สุด',
+      subtitle: 'ได้จากเลขที่เฉียด กลับหลัก หรือเลขหลักหน่วยตรงกับผลรางวัล',
       winners: topHeartbreak,
-      emptyNote: hasDrawResults ? 'ยังไม่มีผู้เฉียดในผลงวดที่บันทึก' : 'รอเชื่อมผลงวดที่ประกาศแล้ว',
+      emptyNote: hasDrawResults ? 'ยังไม่มีเลขเฉียด สลับหลัก หรือหลักหน่วยตรงในผลที่บันทึก' : 'รอเชื่อมผลรางวัลที่ประกาศแล้ว',
     },
     {
       id: 'precision',
       icon: '🎯',
-      title: 'เจ้าแห่งความแม่นยำ',
-      subtitle: 'ฟาดตรงเป๊ะและเข้าเป้าใกล้เคียงที่สุด',
+      title: 'แม่นยำที่สุด',
+      subtitle: 'นับเลขตรงเป๊ะก่อน ตามด้วยเฉียดและสลับหลัก',
       winners: topPrecision,
-      emptyNote: hasDrawResults ? 'ยังไม่มีผู้ตรงเลขในผลงวดที่บันทึก' : 'รอเชื่อมผลงวดที่ประกาศแล้ว',
+      emptyNote: hasDrawResults ? 'ยังไม่มีเลขตรงเป๊ะหรือใกล้เคียงในผลที่บันทึก' : 'รอเชื่อมผลรางวัลที่ประกาศแล้ว',
     },
     {
       id: 'streak',
       icon: '🔥',
-      title: 'ผู้ไม่เคยขาดพิธี',
-      subtitle: 'Streak ลงเลขต่อเนื่องยาวนานที่สุด',
+      title: 'ร่วมต่อเนื่องที่สุด',
+      subtitle: 'เลือกเลขติดต่อกันหลายงวดโดยไม่ขาดช่วง',
       winners: topStreak,
       emptyNote: 'ยังไม่มีข้อมูล',
     },
     {
       id: 'loyal',
       icon: '🗿',
-      title: 'ผู้ศรัทธาเลขคู่บุญ',
-      subtitle: 'ปักหลักย้ำเลขเดิมซ้ำมากที่สุด',
+      title: 'ยึดเลขเดิมมากที่สุด',
+      subtitle: 'มีเลขที่เลือกซ้ำมากที่สุด',
       winners: topLoyal,
       emptyNote: 'ยังไม่มีใครเลือกเลขซ้ำเลย',
     },
     {
       id: 'explorer',
       icon: '🌌',
-      title: 'นักสำรวจไร้กรอบ',
-      subtitle: 'เปลี่ยนเลขไม่ซ้ำมากที่สุดตลอดปี',
+      title: 'เปลี่ยนเลขหลากหลายที่สุด',
+      subtitle: 'มีจำนวนเลขที่เลือกไม่ซ้ำกันมากที่สุด',
       winners: topExplorer,
       emptyNote: 'ยังไม่มีข้อมูล',
     },
     {
       id: 'clutch',
       icon: '🌙',
-      title: 'สายปาดโค้งสุดท้าย',
-      subtitle: 'เวลาเฉลี่ยในการลงเลขท้ายวันที่สุด',
+      title: 'เลือกเลขช้าที่สุด',
+      subtitle: 'เทียบจากเวลาเลือกเลขเฉลี่ยของแต่ละคน',
       winners: topLateClutch,
       emptyNote: 'ยังไม่มีข้อมูล',
     },
