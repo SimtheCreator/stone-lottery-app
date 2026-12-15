@@ -7,7 +7,7 @@ const MEDAL_LABELS = ['🥇', '🥈', '🥉'];
 const AWARD_PAGE_SIZE = 12;
 
 const formatAwardRank = (rank) => (
-  rank >= 1 && rank <= 3 ? `${MEDAL_LABELS[rank - 1]} #${rank}` : `#${rank}`
+  rank >= 1 && rank <= 3 ? MEDAL_LABELS[rank - 1] : `อันดับ ${rank}`
 );
 
 const groupAwardWinnersByRank = (winners) => {
@@ -110,9 +110,9 @@ export default function LeaderboardView({
             {award.winners.length.toLocaleString('th-TH')} ผู้ได้รับรางวัล
           </div>
           <div className="lb-award-list">
-            {groupAwardWinnersByRank(award.winners.filter((winner) => winner.rank <= 5)).map((group) => (
+            {groupAwardWinnersByRank(award.winners.filter((winner) => winner.rank <= 3)).map((group) => (
               <div key={group.rank} className="lb-award-row lb-award-rank-group">
-                <span className="lb-award-rank">{formatAwardRank(group.rank)}</span>
+                <span className="lb-award-rank lb-award-medal">{formatAwardRank(group.rank)}</span>
                 <div className="lb-award-rank-names">
                   {group.winners.map((winner) => (
                     <span key={winner.code} title={winner.code}>
@@ -123,13 +123,13 @@ export default function LeaderboardView({
               </div>
             ))}
           </div>
-          {award.winners.some((winner) => winner.rank > 5) && (
+          {award.winners.some((winner) => winner.rank > 3) && (
             <button
               type="button"
               className="lb-award-more"
               onClick={() => openAward(award.id)}
             >
-              เปิดพงศาวดาร ดูอันดับและรายชื่อทั้งหมด ({award.winners.length.toLocaleString('th-TH')}) <span aria-hidden="true">→</span>
+              ดูรายชื่อทั้งหมดและอันดับ ({award.winners.length.toLocaleString('th-TH')}) <span aria-hidden="true">→</span>
             </button>
           )}
         </>
@@ -251,15 +251,18 @@ export default function LeaderboardView({
             <h2 className="lb-section-heading" style={{ margin: 0 }}>
               📜 ตารางอันดับรวมทั้งหมด ({filteredRankings.length} คน)
             </h2>
-            <details className="lb-score-help">
-              <summary>เกณฑ์คะแนนอันดับ</summary>
-              <div className="lb-score-help-content">
-                <strong>เกณฑ์คำนวณคะแนน</strong><br />
-                ตรงเป๊ะ 35 คะแนน/ครั้ง · เฉียด 14 · สลับหลัก 12 · ถูก 1 หลัก 4 · เข้าร่วม 3 คะแนน/งวด · ต่อเนื่องสูงสุด 2 คะแนน/งวด
-                <p>ตรงเป๊ะ = ตรงทั้ง 2 ตำแหน่ง · เฉียด = เลขห่างจากผล 1 · สลับหลัก = เลขเดียวกันแต่กลับตำแหน่ง · ถูก 1 หลัก = หลักสิบหรือหลักหน่วยตรงในตำแหน่ง 1 หลัก (ไม่นับรายการข้างต้นซ้ำ)</p>
-                <p>คะแนนนี้คิดจากผลเลขที่จับคู่ได้ จำนวนงวดที่ร่วม และช่วงที่เลือกต่อเนื่อง ไม่ใช่เปอร์เซ็นต์หรือโอกาสถูกรางวัล</p>
+            <section className="lb-score-help" aria-label="เกณฑ์คะแนนอันดับ">
+              <strong className="lb-score-help-title">เกณฑ์คะแนนอันดับรวม</strong>
+              <div className="lb-score-rule-grid">
+                <div><strong>ตรงเป๊ะทั้ง 2 หลัก</strong><span>35 คะแนน / ครั้ง</span></div>
+                <div><strong>เลขเฉียด (ห่าง 1)</strong><span>14 คะแนน / ครั้ง</span></div>
+                <div><strong>เลขสลับหลัก</strong><span>12 คะแนน / ครั้ง</span></div>
+                <div><strong>ถูก 1 หลัก</strong><span>4 คะแนน / ครั้ง</span></div>
+                <div><strong>เข้าร่วมเลือกเลข</strong><span>3 คะแนน / งวด</span></div>
+                <div><strong>ต่อเนื่องสูงสุด</strong><span>2 คะแนน / งวดที่ต่อเนื่อง</span></div>
               </div>
-            </details>
+              <p className="lb-score-help-note">“ถูก 1 หลัก” หมายถึงหลักสิบหรือหลักหน่วยตรงตำแหน่ง 1 หลัก โดยไม่ซ้ำกับตรงเป๊ะ เฉียด หรือสลับหลัก คะแนนรวมใช้จัดอันดับ ไม่ใช่เปอร์เซ็นต์หรือโอกาสถูกรางวัล</p>
+            </section>
           </div>
           <input
             type="text"
@@ -379,7 +382,7 @@ export default function LeaderboardView({
             <div className="lb-award-modal-list">
               {visibleAwardWinnerGroups.length > 0 ? visibleAwardWinnerGroups.map((group) => (
                 <div className="lb-award-modal-row lb-award-modal-rank-group" key={group.rank}>
-                  <span className="lb-award-modal-rank">{formatAwardRank(group.rank)}</span>
+                  <span className={`lb-award-modal-rank ${group.rank <= 3 ? "lb-award-medal" : "lb-award-chronicle-rank"}`}>{formatAwardRank(group.rank)}</span>
                   <div className="lb-award-modal-rank-names">
                     {group.winners.map((winner) => (
                       <div className="lb-award-modal-person" key={winner.code}>
