@@ -155,33 +155,51 @@ export function buildRoundsFromFirebase(selections = {}, archives = [], drawResu
     });
   }
 
+  // Match every archive/result pair globally by closest date. A greedy
+  // round-by-round scan can let an earlier archive consume a result that
+  // belongs much more closely to a later archive (e.g. Oct 28 stealing Nov 1).
   const availableResults = [...drawResults]
     .filter((r) => r?.drawDate && /^\d{2}$/.test(String(r.twoDigit || '')))
-    .map((r) => ({
+    .map((r, resultIndex) => ({
       ...r,
+      resultIndex,
       drawMs: new Date(`${r.drawDate}T16:00:00+07:00`).getTime(),
-      used: false,
     }));
 
-  return rounds.map((round) => {
-    let matchedResult = null;
-    if (availableResults.length > 0 && !round.isCurrent) {
-      let bestDist = Infinity;
-      let bestIdx = -1;
-      availableResults.forEach((res, idx) => {
-        if (res.used) return;
-        const dist = Math.abs(res.drawMs - round.createdAtMs);
-        if (dist <= 14 * 24 * 60 * 60 * 1000 && dist < bestDist) {
-          bestDist = dist;
-          bestIdx = idx;
-        }
-      });
-      if (bestIdx !== -1) {
-        availableResults[bestIdx].used = true;
-        matchedResult = availableResults[bestIdx];
+  const candidatePairs = [];
+  rounds.forEach((round, roundIndex) => {
+    if (round.isCurrent || !round.createdAtMs) return;
+    availableResults.forEach((result) => {
+      const distanceMs = Math.abs(result.drawMs - round.createdAtMs);
+      if (distanceMs <= 14 * 24 * 60 * 60 * 1000) {
+        candidatePairs.push({
+          roundIndex,
+          resultIndex: result.resultIndex,
+          distanceMs,
+          archiveAfterDraw: round.createdAtMs >= result.drawMs,
+          result,
+        });
       }
-    }
+    });
+  });
 
+  candidatePairs.sort((a, b) =>
+    a.distanceMs - b.distanceMs ||
+    Number(b.archiveAfterDraw) - Number(a.archiveAfterDraw) ||
+    a.roundIndex - b.roundIndex ||
+    a.resultIndex - b.resultIndex
+  );
+
+  const matchedResultsByRound = new Map();
+  const usedResultIndexes = new Set();
+  candidatePairs.forEach((pair) => {
+    if (matchedResultsByRound.has(pair.roundIndex) || usedResultIndexes.has(pair.resultIndex)) return;
+    matchedResultsByRound.set(pair.roundIndex, pair.result);
+    usedResultIndexes.add(pair.resultIndex);
+  });
+
+  return rounds.map((round, roundIndex) => {
+    const matchedResult = matchedResultsByRound.get(roundIndex);
     const timeMeta = formatThaiTime(round.createdAtMs);
     return {
       ...round,
@@ -478,7 +496,7 @@ export function computeOracleProfile(empCode, rounds) {
   const swappedCount = history.filter((h) => h.result === 'swapped').length;
   const oneDigitCount = history.filter((h) => h.result === 'oneDigit').length;
 
-  const priority = { exact: 4, near: 3, swapped: 2, tail: 1, miss: 0, pending: 0 };
+  const priority = { exact: 4, near: 3, swapped: 2, oneDigit: 1, miss: 0, pending: 0 };
   const highlights = [...history]
     .filter((h) => priority[h.result] > 0)
     .sort((a, b) => priority[b.result] - priority[a.result] || b.drawId - a.drawId)

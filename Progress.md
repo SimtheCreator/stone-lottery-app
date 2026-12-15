@@ -164,3 +164,16 @@
 - เปลี่ยนคะแนนผลประเภทเดิมจากเลขท้ายตรงมาเป็นถูก 1 หลัก และใช้เกณฑ์ใหม่นี้ทั้ง Leaderboard, รางวัล, Oracle Wrapped และคำอธิบายคะแนน
 - รวมเข้า `main` ผ่าน PR #6 (`Show top five award ranks and count one-digit matches`) ด้วย squash commit `2a1645c1271fd4e328a18b1980a054fa4a706bbd`
 - Vercel Preview ของ PR #6 รายงานสถานะ Ready ก่อน merge; Production deployment ของ commit merge กำลังตรวจสอบ
+
+
+## Milestone: Historical Draw Result / Archive Reconciliation (PR in progress)
+
+- แก้การจับคู่ผลรางวัลกับ Archive จาก greedy scan ตามลำดับงวด เป็น global nearest-date matching โดยจัดคู่ที่ระยะห่างน้อยที่สุดก่อน และใช้ Archive/ผลรางวัลแต่ละรายการได้ครั้งเดียว เพื่อลดกรณี Archive ใกล้วันรางวัลกว่าถูกงวดเก่าดึงผลไปก่อน
+- กำหนด time window 14 วันไว้เหมือนเดิม และใช้เวลา draw 16:00 น. Asia/Bangkok เป็นจุดอ้างอิง
+- ปรับ API `/api/results` ให้ GET เติม `matchedCount`, `claimedCount`, `matchedParticipants` จาก `round_archives` สำหรับผลย้อนหลัง แม้ record เดิมเคยบันทึกจำนวนจากกระดานปัจจุบันผิดชุด
+- ปรับ POST ให้จับคู่กับ archive โดยพิจารณาผลรางวัลที่มีอยู่ทั้งหมดพร้อมผลที่กำลังบันทึก เพื่อให้ใช้ archive เดียวกันเพียงหนึ่งผลต่อหนึ่งงวด
+- หากยังไม่มี Archive ที่จับคู่ได้ จึง fallback ไปใช้ selections ปัจจุบัน เพื่อรองรับการบันทึกผลก่อน archive รอบนั้น
+- แก้ priority ของ highlight ให้ใช้ `oneDigit` แทน legacy `tail`
+- ตรวจ static checks ผ่าน และจำลองวันที่ 1 พ.ย. 2569 (16:00) เทียบ Archive 28 ต.ค. และ 2 พ.ย. พบว่า Archive 2 พ.ย. ใกล้ที่สุด (27 ชั่วโมงหลังผลออกรางวัล)
+- ยังไม่สามารถอ่าน raw participant rows ของ Firestore archive จากเครื่องมือนี้ จึงยังยืนยันจากฐานข้อมูลโดยตรงไม่ได้ว่า archive 2 พ.ย. มี record `30689 = 85`; API/Leaderboard จะรายงานตามข้อมูลจริงใน archive หลัง Deploy
+- อยู่บน branch `fix/historical-draw-result-archive-matching`; รอ Vercel Preview และ review ก่อน merge
