@@ -78,5 +78,6 @@
 - ปรับภาษาคำทำนายให้เป็นการอ่านรูปแบบการร่วมกิจกรรมเพื่อความบันเทิง ไม่สรุปนิสัยจริงหรือโยง HR/ผลงานงาน
 - ปรับระบบรางวัลให้คืนรายชื่อผู้ได้อันดับร่วมครบถ้วนเมื่อคะแนนตามเกณฑ์ตัดสินเสมอกัน
 - ปรับหน้า Leaderboard ให้แสดงตัวอย่างรางวัลและเปิดพงศาวดารรายชื่อทั้งหมดแบบค้นหาและแบ่งหน้า 12 รายชื่อ
-- ทำงานบน branch `feature/leaderboard-unique-aliases-award-roster`; ยังไม่ได้ merge เข้า `main` และยังไม่ได้ยืนยัน Vercel production deploy
-- ข้อจำกัดการตรวจ: environment นี้ไม่สามารถ clone repository เพื่อรัน `npm run build` ในเครื่องได้ จึงยังต้องรัน Build/Lint และ responsive smoke test ก่อน merge
+- รวมเข้า `main` แล้วผ่าน PR #1 (`Personalize wizard titles and expand tied award rosters`) เมื่อ 15 ธันวาคม 2026; merge commit `a998e1083934eaeadfea9c78f8efe2fc185958ed`
+- Vercel Preview ของ feature branch รายงาน Deployment completed; Production deployment ของ merge commit ยังอยู่สถานะ `pending / deploying` ในการตรวจครั้งล่าสุด
+- ข้อจำกัดการตรวจ: environment นี้ไม่สามารถ clone repository เพื่อรัน `npm run build` หรือ ESLint ในเครื่องได้ จึงยังไม่ได้ยืนยัน local Build/Lint และ responsive browser smoke test
