@@ -35,7 +35,6 @@ export default function LeaderboardView({
         player.emp.id.includes(q) ||
         getParticipantNickname(player.emp.id).toUpperCase().includes(q) ||
         player.personalTitle.toUpperCase().includes(q) ||
-        player.archetype.thTitle.includes(searchTerm.trim()) ||
         player.signature.num.includes(q)
     );
   }, [board.rankings, searchTerm]);
