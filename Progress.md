@@ -132,3 +132,12 @@
 - เปลี่ยน Streak เป็น `ต่อเนื่องสูงสุด` และแสดงจำนวนงวดที่ร่วมให้ชัด
 - รวมเข้า `main` ผ่าน PR #4 (`Polish leaderboard labels and explain ranking score`) ด้วย squash commit `128dd4c9de1d1a37ecb03db1fcfae7dbe56f961f`
 - Vercel Preview ของ PR #4 รายงานสถานะ Ready ก่อน merge; local build/lint และ browser smoke test ยังไม่ได้รันใน environment นี้
+
+
+## Milestone: Award Speed & Number-Style Comparison (PR in progress)
+
+- เปลี่ยนรางวัล `เลือกเลขช้าที่สุด` เป็น `คนไวสุด` และเปลี่ยนการจัดอันดับจากเวลาเฉลี่ยช่วงท้ายวันมาเป็นเวลาเฉลี่ยที่เร็วกว่า (ค่าเวลาเฉลี่ยน้อยกว่าได้อันดับสูงกว่า)
+- เปลี่ยน metric ให้แสดง `เวลาเฉลี่ย HH:MM น.` และอธิบายว่าใช้เวลาเฉลี่ยที่เข้ามาเลือกเลข
+- เปลี่ยนรางวัล `ยึดเลขเดิมมากที่สุด` เป็น `ไม่ท้อกับเลขเดิมมากที่สุด` พร้อม metric `เลขเดิม XX • เลือกซ้ำ N รอบ`
+- จัดรางวัล `ไม่ท้อกับเลขเดิมมากที่สุด` และ `เปลี่ยนเลขหลากหลายที่สุด` ให้อยู่ในกรอบเปรียบเทียบเดียวกัน มีหัวข้อร่วมและวางข้างกันบน desktop; responsive เป็นแนวตั้งบน mobile
+- การเปลี่ยนแปลงอยู่บน branch `feature/award-speed-and-number-style-pair`; รอ Vercel Preview และ review ก่อน merge
