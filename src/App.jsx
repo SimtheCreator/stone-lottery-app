@@ -496,7 +496,9 @@ function DrawResultPanel({ results, archives, onSave }) {
     setEditingResultDate(result.drawDate);
   };
 
-  const handleCancelEdit = () => {
+  const handleCancelEdit = resetForm;
+
+  const resetForm = () => {
     setDrawDate(getTodayDateInput());
     setTwoDigit('');
     setFirstPrize('');
@@ -505,16 +507,17 @@ function DrawResultPanel({ results, archives, onSave }) {
     setEditingResultDate('');
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     if (!archiveId) return;
-    onSave({
+    const saved = await onSave({
       drawDate,
       twoDigit,
       firstPrize,
       note,
       archiveId,
     });
+    if (saved) resetForm();
   };
 
   return (
@@ -1788,6 +1791,18 @@ function App() {
         return;
       }
 
+      if (response.status === 409) {
+        const conflict = await response.json().catch(() => ({}));
+        showNotice({
+          type: 'warning',
+          title: 'Archive นี้ถูกผูกกับงวดอื่นแล้ว',
+          message: conflict.existingDrawDate
+            ? `Archive นี้ถูกใช้กับผลวันที่ ${formatDrawDate(conflict.existingDrawDate)} แล้ว กรุณาเลือก Archive อื่น`
+            : 'กรุณาเลือก Archive ที่ยังไม่ผูกกับผลรางวัลอื่น',
+        });
+        return false;
+      }
+
       if (!response.ok) {
         throw new Error(`Draw result save failed: ${response.status}`);
       }
@@ -1803,8 +1818,9 @@ function App() {
       showNotice({
         type: 'success',
         title: 'บันทึกผลงวดแล้ว',
-        message: `เลขท้าย 2 ตัว ${payload.twoDigit} ถูกเก็บเป็นสถิติเรียบร้อย`,
+        message: `ผูกผลวันที่ ${formatDrawDate(payload.drawDate)} กับ Archive เรียบร้อย และคำนวณผู้เลือกเลข ${payload.twoDigit} จากประวัติงวดนั้นแล้ว`,
       });
+      return true;
     } catch (error) {
       console.error(error);
       showNotice({
@@ -1812,6 +1828,7 @@ function App() {
         title: 'บันทึกผลงวดไม่สำเร็จ',
         message: 'กรุณาตรวจค่า Admin หรือ Firebase แล้วลองใหม่',
       });
+      return false;
     }
   };
 
