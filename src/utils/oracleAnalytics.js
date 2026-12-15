@@ -559,6 +559,107 @@ export function computeOracleProfile(empCode, rounds) {
   };
 }
 
+
+const LEADERBOARD_ALIAS_ROOTS = {
+  sovereign: [
+    'ผู้พิทักษ์ศิลาคู่บุญ', 'ผู้คุ้มครองเลขศิลา', 'ผู้ครองบัลลังก์ศิลา', 'ผู้รักษาพันธะตัวเลข',
+    'ผู้เฝ้าหอคอยแห่งเลข', 'ผู้จารึกคำสัตย์ศิลา', 'ผู้ถือกุญแจแห่งโชค', 'ผู้พิทักษ์รหัสนิรันดร์',
+  ],
+  seeker: [
+    'นักพเนจรแห่งดวงดาว', 'นักสำรวจเส้นทางเลข', 'ผู้ตามหาแสงนำทาง', 'ผู้ค้นพบประตูดารา',
+    'นักเดินทางข้ามวงเวท', 'ผู้เปิดแผนที่จักรวาล', 'ผู้ตามรอยประกายฟ้า', 'ผู้บุกเบิกทางช้างเผือก',
+  ],
+  timekeeper: [
+    'ผู้คุมจังหวะแห่งกาล', 'ผู้เฝ้าประตูเวลา', 'ผู้จารึกวงรอบเวลา', 'ผู้ถักทอจังหวะดารา',
+    'ผู้รักษาเข็มทิศเวลา', 'ผู้เดินทางแห่งนาฬิกาทอง', 'ผู้คุมประตูรอบพิธี', 'ผู้ผนึกวินาทีทอง',
+  ],
+  striker: [
+    'ผู้จุดประกายโชคชะตา', 'นักล่าประกายดารา', 'ผู้ปลุกพลังแห่งศิลา', 'ผู้ชี้เป้าแห่งจักรวาล',
+    'ผู้ยิงแสงสู่เลขนำโชค', 'ผู้ครองเปลวเพลิงดารา', 'ผู้พิชิตวงแหวนทอง', 'ผู้ปลุกดาวแห่งชัยชนะ',
+  ],
+  mirror: [
+    'ผู้สะท้อนชะตาคู่ขนาน', 'ผู้ถอดรหัสเงาสะท้อน', 'ผู้มองเห็นกระจกดารา', 'ผู้ทอสมมาตรแห่งเลข',
+    'ผู้ครองกระจกแห่งมนตรา', 'ผู้เรียงรอยเงาจันทร์', 'ผู้ค้นพบเงาแห่งโชค', 'ผู้ผนึกกระจกคู่บุญ',
+  ],
+  alchemist: [
+    'นักแปรธาตุแห่งสนธยา', 'ผู้พลิกผันพลังรัตติกาล', 'นักเล่นแร่แปรเลข', 'ผู้ปรุงมนตราแห่งเวลา',
+    'ผู้แปรเปลี่ยนแสงจันทร์', 'ผู้หลอมรวมประกายดาว', 'ผู้เปลี่ยนหมอกเป็นทอง', 'ผู้ปลุกแสงสุดท้าย',
+  ],
+};
+
+const LEADERBOARD_ALIAS_AURAS = [
+  'ดาวเหนือ', 'จันทรา', 'สุริยัน', 'รุ่งอรุณ', 'รัตติกาล', 'หมอกเงิน', 'วงแหวนทอง', 'ดาวหาง',
+  'สายลม', 'เปลวเพลิง', 'คลื่นอาคม', 'ประตูมิติ', 'อุกกาบาต', 'นภาไพศาล', 'ห้วงเวลา', 'แสงสนธยา',
+];
+
+function addUniqueLeaderboardAliases(rankings) {
+  const usedTitles = new Set();
+  const titleByCode = new Map();
+
+  [...rankings]
+    .sort((a, b) => a.emp.id.localeCompare(b.emp.id))
+    .forEach((player) => {
+      const roots = LEADERBOARD_ALIAS_ROOTS[player.archetypeKey] || ['จอมเวทผู้ครองศิลา'];
+      const combinations = roots.length * LEADERBOARD_ALIAS_AURAS.length;
+      const start = hashCodeStr(player.emp.id) % combinations;
+      let selectedTitle = '';
+
+      for (let offset = 0; offset < combinations; offset += 1) {
+        const variantIndex = (start + offset) % combinations;
+        const root = roots[variantIndex % roots.length];
+        const aura = LEADERBOARD_ALIAS_AURAS[Math.floor(variantIndex / roots.length)];
+        const candidate = `${root}แห่ง${aura}`;
+
+        if (!usedTitles.has(candidate)) {
+          selectedTitle = candidate;
+          break;
+        }
+      }
+
+      if (!selectedTitle) {
+        selectedTitle = `${roots[0]}แห่งรหัสอาคม ${player.emp.id}`;
+      }
+
+      usedTitles.add(selectedTitle);
+      titleByCode.set(player.emp.id, selectedTitle);
+    });
+
+  return rankings.map((player) => ({
+    ...player,
+    leaderboardTitle: titleByCode.get(player.emp.id),
+  }));
+}
+
+function selectTopAwardWinners(candidates, { compare, tieKey, metric }) {
+  const sorted = [...candidates].sort(
+    (a, b) => compare(a, b) || a.emp.id.localeCompare(b.emp.id)
+  );
+  if (sorted.length === 0) return [];
+
+  const cutoff = sorted[Math.min(2, sorted.length - 1)];
+  const cutoffKey = tieKey(cutoff);
+  const selected = sorted.filter(
+    (player, index) => index < 3 || tieKey(player) === cutoffKey
+  );
+
+  let previousKey = null;
+  let currentRank = 0;
+
+  return selected.map((player, index) => {
+    const currentKey = tieKey(player);
+    if (index === 0 || currentKey !== previousKey) {
+      currentRank = index + 1;
+    }
+    previousKey = currentKey;
+
+    return {
+      code: player.emp.id,
+      metric: metric(player),
+      rank: currentRank,
+    };
+  });
+}
+
 export function buildLeaderboardData(selections = {}, archives = [], drawResults = []) {
   const rounds = buildRoundsFromFirebase(selections, archives, drawResults);
   const participants = listParticipantsWithHistory(rounds);
@@ -584,7 +685,7 @@ export function buildLeaderboardData(selections = {}, archives = [], drawResults
     };
   });
 
-  const rankings = [...scored].sort(
+  const sortedRankings = [...scored].sort(
     (a, b) =>
       b.luckPoints - a.luckPoints ||
       b.exactCount - a.exactCount ||
@@ -592,69 +693,71 @@ export function buildLeaderboardData(selections = {}, archives = [], drawResults
       b.totalRounds - a.totalRounds ||
       a.emp.id.localeCompare(b.emp.id)
   );
+  const rankings = addUniqueLeaderboardAliases(sortedRankings);
 
-  const topPrecision = [...scored]
-    .filter((p) => p.exactCount > 0 || p.nearCount > 0 || p.swappedCount > 0)
-    .sort(
-      (a, b) =>
+  const topPrecision = selectTopAwardWinners(
+    scored.filter((p) => p.exactCount > 0 || p.nearCount > 0 || p.swappedCount > 0),
+    {
+      compare: (a, b) =>
         b.exactCount - a.exactCount ||
         b.nearCount - a.nearCount ||
         b.swappedCount - a.swappedCount ||
-        b.totalRounds - a.totalRounds
-    )
-    .slice(0, 3)
-    .map((p) => ({
-      code: p.emp.id,
-      metric: `ตรงเป๊ะ ${p.exactCount} • เฉียด ${p.nearCount}`,
-    }));
+        b.totalRounds - a.totalRounds,
+      tieKey: (p) => [p.exactCount, p.nearCount, p.swappedCount].join(':'),
+      metric: (p) => `ตรงเป๊ะ ${p.exactCount} • เฉียด ${p.nearCount}`,
+    }
+  );
 
-  const topHeartbreak = [...scored]
-    .filter((p) => p.nearMissScore > 0)
-    .sort(
-      (a, b) =>
-        (b.exactCount === 0 ? 1 : 0) - (a.exactCount === 0 ? 1 : 0) ||
+  const topHeartbreak = selectTopAwardWinners(
+    scored.filter((p) => p.nearMissScore > 0),
+    {
+      compare: (a, b) =>
+        Number(a.exactCount > 0) - Number(b.exactCount > 0) ||
         b.nearMissScore - a.nearMissScore ||
         b.nearCount - a.nearCount ||
-        b.swappedCount - a.swappedCount
-    )
-    .slice(0, 3)
-    .map((p) => ({
-      code: p.emp.id,
-      metric: `เฉียด ${p.nearCount} • สลับหลัก ${p.swappedCount} • ท้าย ${p.tailCount}`,
-    }));
+        b.swappedCount - a.swappedCount ||
+        b.totalRounds - a.totalRounds,
+      tieKey: (p) => [
+        p.exactCount > 0 ? 1 : 0,
+        p.nearMissScore,
+        p.nearCount,
+        p.swappedCount,
+      ].join(':'),
+      metric: (p) => `เฉียด ${p.nearCount} • สลับหลัก ${p.swappedCount} • ท้าย ${p.tailCount}`,
+    }
+  );
 
-  const topStreak = [...scored]
-    .sort((a, b) => b.maxStreak - a.maxStreak || b.totalRounds - a.totalRounds)
-    .slice(0, 3)
-    .map((p) => ({
-      code: p.emp.id,
-      metric: `${p.maxStreak} งวดติด (${p.totalRounds} งวด)`,
-    }));
+  const topStreak = selectTopAwardWinners(scored, {
+    compare: (a, b) => b.maxStreak - a.maxStreak || b.totalRounds - a.totalRounds,
+    tieKey: (p) => String(p.maxStreak),
+    metric: (p) => `${p.maxStreak} งวดติด (${p.totalRounds} งวด)`,
+  });
 
-  const topLoyal = [...scored]
-    .filter((p) => p.hasRepeats)
-    .sort((a, b) => b.signature.count - a.signature.count || b.totalRounds - a.totalRounds)
-    .slice(0, 3)
-    .map((p) => ({
-      code: p.emp.id,
-      metric: `เลข ${p.signature.num} (${p.signature.count} งวด)`,
-    }));
+  const topLoyal = selectTopAwardWinners(
+    scored.filter((p) => p.hasRepeats),
+    {
+      compare: (a, b) =>
+        b.signature.count - a.signature.count ||
+        b.totalRounds - a.totalRounds,
+      tieKey: (p) => String(p.signature.count),
+      metric: (p) => `เลข ${p.signature.num} (${p.signature.count} งวด)`,
+    }
+  );
 
-  const topExplorer = [...scored]
-    .sort((a, b) => b.uniqueCount - a.uniqueCount || b.uniqueRatio - a.uniqueRatio)
-    .slice(0, 3)
-    .map((p) => ({
-      code: p.emp.id,
-      metric: `${p.uniqueCount} เลขไม่ซ้ำ (${p.uniqueRatio}%)`,
-    }));
+  const topExplorer = selectTopAwardWinners(scored, {
+    compare: (a, b) =>
+      b.uniqueCount - a.uniqueCount ||
+      b.uniqueRatio - a.uniqueRatio ||
+      b.totalRounds - a.totalRounds,
+    tieKey: (p) => String(p.uniqueCount),
+    metric: (p) => `${p.uniqueCount} เลขไม่ซ้ำ (${p.uniqueRatio}%)`,
+  });
 
-  const topLateClutch = [...scored]
-    .sort((a, b) => b.avgHour - a.avgHour || b.totalRounds - a.totalRounds)
-    .slice(0, 3)
-    .map((p) => ({
-      code: p.emp.id,
-      metric: `เฉลี่ย ${p.avgTimeLabel}`,
-    }));
+  const topLateClutch = selectTopAwardWinners(scored, {
+    compare: (a, b) => b.avgHour - a.avgHour || b.totalRounds - a.totalRounds,
+    tieKey: (p) => String(Math.round(p.avgHour * 60)),
+    metric: (p) => `เฉลี่ย ${p.avgTimeLabel}`,
+  });
 
   const awards = [
     {
