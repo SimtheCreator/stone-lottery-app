@@ -7,8 +7,17 @@ const MEDAL_LABELS = ['🥇', '🥈', '🥉'];
 const AWARD_PAGE_SIZE = 12;
 
 const formatAwardRank = (rank) => (
-  rank >= 1 && rank <= 3 ? MEDAL_LABELS[rank - 1] : `#${rank}`
+  rank >= 1 && rank <= 3 ? `${MEDAL_LABELS[rank - 1]} #${rank}` : `#${rank}`
 );
+
+const groupAwardWinnersByRank = (winners) => {
+  const groups = new Map();
+  winners.forEach((winner) => {
+    if (!groups.has(winner.rank)) groups.set(winner.rank, []);
+    groups.get(winner.rank).push(winner);
+  });
+  return Array.from(groups, ([rank, groupedWinners]) => ({ rank, winners: groupedWinners }));
+};
 
 export default function LeaderboardView({
   selections,
@@ -62,9 +71,13 @@ export default function LeaderboardView({
     );
   }, [activeAward, awardSearchTerm]);
 
-  const awardPageCount = Math.max(1, Math.ceil(filteredAwardWinners.length / AWARD_PAGE_SIZE));
+  const filteredAwardWinnerGroups = useMemo(
+    () => groupAwardWinnersByRank(filteredAwardWinners),
+    [filteredAwardWinners]
+  );
+  const awardPageCount = Math.max(1, Math.ceil(filteredAwardWinnerGroups.length / AWARD_PAGE_SIZE));
   const safeAwardPage = Math.min(awardPage, awardPageCount - 1);
-  const visibleAwardWinners = filteredAwardWinners.slice(
+  const visibleAwardWinnerGroups = filteredAwardWinnerGroups.slice(
     safeAwardPage * AWARD_PAGE_SIZE,
     (safeAwardPage + 1) * AWARD_PAGE_SIZE
   );
@@ -97,26 +110,26 @@ export default function LeaderboardView({
             {award.winners.length.toLocaleString('th-TH')} ผู้ได้รับรางวัล
           </div>
           <div className="lb-award-list">
-            {award.winners.slice(0, 3).map((winner) => (
-              <div key={winner.code} className="lb-award-row">
-                <span className="lb-award-person">
-                  <span className="lb-award-rank">{formatAwardRank(winner.rank)}</span>
-                  <span className="lb-award-person-copy">
-                    <strong>{getParticipantNickname(winner.code) || winner.code}</strong>
-                    <small>รหัส {winner.code}</small>
-                  </span>
-                </span>
-                <span className="lb-award-metric">{winner.metric}</span>
+            {groupAwardWinnersByRank(award.winners.filter((winner) => winner.rank <= 5)).map((group) => (
+              <div key={group.rank} className="lb-award-row lb-award-rank-group">
+                <span className="lb-award-rank">{formatAwardRank(group.rank)}</span>
+                <div className="lb-award-rank-names">
+                  {group.winners.map((winner) => (
+                    <span key={winner.code} title={winner.code}>
+                      {getParticipantNickname(winner.code) || winner.code}
+                    </span>
+                  ))}
+                </div>
               </div>
             ))}
           </div>
-          {award.winners.length > 3 && (
+          {award.winners.some((winner) => winner.rank > 5) && (
             <button
               type="button"
               className="lb-award-more"
               onClick={() => openAward(award.id)}
             >
-              เปิดพงศาวดารรายชื่อทั้งหมด ({award.winners.length.toLocaleString('th-TH')}) <span aria-hidden="true">→</span>
+              เปิดพงศาวดาร ดูอันดับและรายชื่อทั้งหมด ({award.winners.length.toLocaleString('th-TH')}) <span aria-hidden="true">→</span>
             </button>
           )}
         </>
@@ -239,10 +252,11 @@ export default function LeaderboardView({
               📜 ตารางอันดับรวมทั้งหมด ({filteredRankings.length} คน)
             </h2>
             <details className="lb-score-help">
-              <summary>คะแนนอันดับคิดจากอะไร?</summary>
+              <summary>เกณฑ์คะแนนอันดับ</summary>
               <div className="lb-score-help-content">
-                ตรงเป๊ะ 35 คะแนน/ครั้ง · เฉียด 14 · สลับหลัก 12 · เลขท้ายตรง 4 · เข้าร่วม 3 คะแนน/งวด · ต่อเนื่องสูงสุด 2 คะแนน/งวด
-                <p>ใช้คะแนนนี้เพื่อเรียงอันดับจากผลการเลือกเลขและการเข้าร่วมกิจกรรม ไม่ใช่เปอร์เซ็นต์หรือโอกาสถูกรางวัล</p>
+                <strong>เกณฑ์คำนวณคะแนน</strong><br />
+                ตรงเป๊ะ 35 คะแนน/ครั้ง · เฉียด 14 · สลับหลัก 12 · ถูก 1 หลัก 4 · เข้าร่วม 3 คะแนน/งวด · ต่อเนื่องสูงสุด 2 คะแนน/งวด
+                <p>คิดจากผลเลขที่จับคู่ได้ จำนวนงวดที่ร่วม และช่วงที่เลือกต่อเนื่อง ไม่ใช่เปอร์เซ็นต์หรือโอกาสถูกรางวัล</p>
               </div>
             </details>
           </div>
@@ -290,7 +304,7 @@ export default function LeaderboardView({
                     <td>
                       {board.hasDrawResults ? (
                         <span>
-                          ตรง {player.exactCount} · เฉียด {player.nearCount} · กลับหลัก {player.swappedCount} · เลขท้ายตรง {player.tailCount} รอบ
+                          ตรง {player.exactCount} · เฉียด {player.nearCount} · กลับหลัก {player.swappedCount} · ถูก 1 หลัก {player.oneDigitCount} รอบ
                         </span>
                       ) : (
                         <span style={{ color: '#b9aee0' }}>—</span>
@@ -362,14 +376,17 @@ export default function LeaderboardView({
             </div>
 
             <div className="lb-award-modal-list">
-              {visibleAwardWinners.length > 0 ? visibleAwardWinners.map((winner) => (
-                <div className="lb-award-modal-row" key={winner.code}>
-                  <span className="lb-award-modal-rank">{formatAwardRank(winner.rank)}</span>
-                  <div className="lb-award-modal-person">
-                    <strong>{getParticipantNickname(winner.code) || winner.code}</strong>
-                    {getParticipantNickname(winner.code) && <small>รหัส {winner.code}</small>}
+              {visibleAwardWinnerGroups.length > 0 ? visibleAwardWinnerGroups.map((group) => (
+                <div className="lb-award-modal-row lb-award-modal-rank-group" key={group.rank}>
+                  <span className="lb-award-modal-rank">{formatAwardRank(group.rank)}</span>
+                  <div className="lb-award-modal-rank-names">
+                    {group.winners.map((winner) => (
+                      <div className="lb-award-modal-person" key={winner.code}>
+                        <strong>{getParticipantNickname(winner.code) || winner.code}</strong>
+                        <small>รหัส {winner.code}</small>
+                      </div>
+                    ))}
                   </div>
-                  <span className="lb-award-modal-metric">{winner.metric}</span>
                 </div>
               )) : (
                 <div className="lb-award-empty lb-award-modal-empty">
@@ -378,7 +395,7 @@ export default function LeaderboardView({
               )}
             </div>
 
-            {filteredAwardWinners.length > AWARD_PAGE_SIZE && (
+            {filteredAwardWinnerGroups.length > AWARD_PAGE_SIZE && (
               <footer className="lb-award-modal-pagination">
                 <button
                   type="button"
