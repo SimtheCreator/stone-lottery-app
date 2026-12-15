@@ -734,7 +734,7 @@ export function buildLeaderboardData(selections = {}, archives = [], drawResults
   const topLateClutch = selectTopAwardWinners(scored, {
     compare: (a, b) => a.avgHour - b.avgHour || b.totalRounds - a.totalRounds,
     tieKey: (p) => String(Math.round(p.avgHour * 60)),
-    metric: (p) => `เฉลี่ย ${p.avgTimeLabel}`,
+    metric: (p) => `เวลาเฉลี่ย ${p.avgTimeLabel}`,
   });
 
   const awards = [
@@ -782,7 +782,7 @@ export function buildLeaderboardData(selections = {}, archives = [], drawResults
       id: 'clutch',
       icon: '🌙',
       title: 'คนไวสุด',
-      subtitle: 'มีเวลาเฉลี่ยในการเลือกเลขเร็วที่สุด',
+      subtitle: 'มีเวลาเฉลี่ยที่เข้ามาเลือกเลขเร็วที่สุด',
       winners: topLateClutch,
       emptyNote: 'ยังไม่มีข้อมูล',
     },
