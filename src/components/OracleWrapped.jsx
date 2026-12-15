@@ -906,7 +906,7 @@ export default function OracleWrapped({
                   <>
                     ไพ่ของคุณคือ{' '}
                     <strong>
-                      {profile.personalTitle} — ${profile.archetype.thTitle} 
+                      {profile.personalTitle} — {profile.archetype.thTitle}
                     </strong>{' '}
                     — กด &quot;ไปต่อ&quot; เพื่ออ่านคำทำนายเต็ม
                   </>
@@ -953,7 +953,7 @@ export default function OracleWrapped({
 
               <div className="oracle-stagger">
                 <div className="oracle-prophecy-block">
-                  <h2 className="oracle-block-heading">คำทำนายลักษณะนิสัยเฉพาะคุณ</h2>
+                  <h2 className="oracle-block-heading">อ่านพฤติกรรมการเลือกเลขเฉพาะคุณ</h2>
                   <p className="oracle-block-text">{profile.prophecyText}</p>
                 </div>
 
