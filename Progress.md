@@ -224,5 +224,5 @@
 - พบและแก้ JavaScript temporal-dead-zone error ใน `DrawResultPanel`: `handleCancelEdit` อ้าง `resetForm` ก่อน const ถูก initialize ทำให้ Admin Dashboard render ล้มเหลวเมื่อเปิดส่วนบันทึกผล
 - ย้ายการประกาศ `resetForm` ขึ้นมาก่อน `handleCancelEdit`; เปลี่ยนเฉพาะลำดับประกาศฟังก์ชัน ไม่มีการเปลี่ยน Firestore schema, rules, collection หรือเอกสารข้อมูล
 - รวมเข้า `main` ผ่าน PR #11 ด้วย squash commit `2d40f0e81f86083a48956fdc3ace9b3df7358636`
-- Vercel Preview ของ PR #11 รายงาน `Deployment has completed`; กำลังตรวจ Production deployment ของ main หลัง merge
+- Vercel Preview ของ PR #11 รายงาน `Deployment has completed`; Production deployment ของ main ล่าสุดรายงาน `success — Deployment has completed`
 - การจับคู่ผลรางวัลที่ยังไม่ผูก Archive ใน PR #9 ยังคงเป็นการเปลี่ยน logic การอ่าน/คำนวณ ไม่ได้ลบหรือเขียนทับ Archive เดิม
