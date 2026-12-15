@@ -414,7 +414,9 @@ export function computeOracleProfile(empCode, rounds) {
   }
 
   const totalHours = history.reduce((sum, h) => sum + h.hour, 0);
-  const avgHour = totalRounds ? totalHours / totalRounds : 12;
+  // Each joined round contributes one equally weighted time observation.
+  const participationWeight = totalRounds;
+  const avgHour = participationWeight ? totalHours / participationWeight : 12;
   const avgTimeLabel = formatAvgHourLabel(avgHour);
   const ritual = getRitualTimeHabit(avgHour);
 
@@ -668,15 +670,15 @@ export function buildLeaderboardData(selections = {}, archives = [], drawResults
   );
 
   const topPrecision = selectTopAwardWinners(
-    scored.filter((p) => p.exactCount > 0 || p.nearCount > 0 || p.swappedCount > 0),
+    scored.filter((p) => p.exactCount > 0 || p.nearCount > 0 || p.swappedCount > 0 || p.oneDigitCount > 0),
     {
       compare: (a, b) =>
         b.exactCount - a.exactCount ||
         b.nearCount - a.nearCount ||
         b.swappedCount - a.swappedCount ||
-        b.totalRounds - a.totalRounds,
-      tieKey: (p) => [p.exactCount, p.nearCount, p.swappedCount].join(':'),
-      metric: (p) => `ตรงเป๊ะ ${p.exactCount} • เฉียด ${p.nearCount} • สลับหลัก ${p.swappedCount}`,
+        b.oneDigitCount - a.oneDigitCount,
+      tieKey: (p) => [p.exactCount, p.nearCount, p.swappedCount, p.oneDigitCount].join(':'),
+      metric: (p) => `ตรงเป๊ะ ${p.exactCount} • เฉียด ${p.nearCount} • สลับหลัก ${p.swappedCount} • ถูก 1 หลัก ${p.oneDigitCount}`,
     }
   );
 
@@ -687,20 +689,20 @@ export function buildLeaderboardData(selections = {}, archives = [], drawResults
         Number(a.exactCount > 0) - Number(b.exactCount > 0) ||
         b.nearMissScore - a.nearMissScore ||
         b.nearCount - a.nearCount ||
-        b.swappedCount - a.swappedCount ||
-        b.totalRounds - a.totalRounds,
+        b.swappedCount - a.swappedCount,
       tieKey: (p) => [
         p.exactCount > 0 ? 1 : 0,
         p.nearMissScore,
         p.nearCount,
         p.swappedCount,
+        p.oneDigitCount,
       ].join(':'),
       metric: (p) => `เฉียด ${p.nearCount} • สลับหลัก ${p.swappedCount} • ถูก 1 หลัก ${p.oneDigitCount} รอบ`,
     }
   );
 
   const topStreak = selectTopAwardWinners(scored, {
-    compare: (a, b) => b.maxStreak - a.maxStreak || b.totalRounds - a.totalRounds,
+    compare: (a, b) => b.maxStreak - a.maxStreak,
     tieKey: (p) => String(p.maxStreak),
     metric: (p) => `${p.maxStreak} งวดติด (${p.totalRounds} งวด)`,
   });
@@ -708,9 +710,7 @@ export function buildLeaderboardData(selections = {}, archives = [], drawResults
   const topLoyal = selectTopAwardWinners(
     scored.filter((p) => p.hasRepeats),
     {
-      compare: (a, b) =>
-        b.signature.count - a.signature.count ||
-        b.totalRounds - a.totalRounds,
+      compare: (a, b) => b.signature.count - a.signature.count,
       tieKey: (p) => String(p.signature.count),
       metric: (p) => `เลขเดิม ${p.signature.num} • เลือกซ้ำ ${p.signature.count} รอบ`,
     }
@@ -719,14 +719,13 @@ export function buildLeaderboardData(selections = {}, archives = [], drawResults
   const topExplorer = selectTopAwardWinners(scored, {
     compare: (a, b) =>
       b.uniqueCount - a.uniqueCount ||
-      b.uniqueRatio - a.uniqueRatio ||
-      b.totalRounds - a.totalRounds,
-    tieKey: (p) => String(p.uniqueCount),
+      b.uniqueRatio - a.uniqueRatio,
+    tieKey: (p) => `${p.uniqueCount}:${p.uniqueRatio}`,
     metric: (p) => `เปลี่ยนเลข ${p.uniqueCount} แบบ (${p.uniqueRatio}% ของงวด)`,
   });
 
   const topFastest = selectTopAwardWinners(scored, {
-    compare: (a, b) => a.avgHour - b.avgHour || b.totalRounds - a.totalRounds,
+    compare: (a, b) => Math.round(a.avgHour * 60) - Math.round(b.avgHour * 60) || b.totalRounds - a.totalRounds,
     tieKey: (p) => `${Math.round(p.avgHour * 60)}:${p.totalRounds}`,
     metric: (p) => `เฉลี่ย ${p.avgTimeLabel} • ร่วม ${p.totalRounds} งวด`,
   });
