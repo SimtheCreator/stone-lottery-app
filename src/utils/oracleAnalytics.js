@@ -579,39 +579,34 @@ function buildPersonalTitle(stats) {
     firstPick,
     latestPick,
     totalRounds,
+    uniqueCount,
     evenPct,
     oddPct,
     highCount,
     lowCount,
     doublesCount,
-    ritual,
   } = stats;
 
-  const numberTrait = hasRepeats
-    ? `ผู้รักษาเลข ${signature.num}`
-    : totalRounds > 1
-      ? `นักเปลี่ยนเส้นทาง ${firstPick}→${latestPick}`
-      : `ผู้เริ่มจารึกเลข ${latestPick}`;
+  let behaviorMark;
+  if (hasRepeats) {
+    behaviorMark = `ผู้รักษาเลข ${signature.num}`;
+  } else if (totalRounds > 1) {
+    behaviorMark = `นักเปลี่ยนเลข ${uniqueCount}/${totalRounds} งวด`;
+  } else {
+    behaviorMark = `ผู้เริ่มจารึก ${latestPick}`;
+  }
 
-  let patternTrait;
-  if (evenPct >= 60) patternTrait = `สายเลขคู่ ${evenPct}%`;
-  else if (oddPct >= 60) patternTrait = `สายเลขคี่ ${oddPct}%`;
-  else if (highCount > lowCount) patternTrait = `ผู้เอนเอียงเลขสูง ${highCount} รอบ`;
-  else if (lowCount > highCount) patternTrait = `ผู้เอนเอียงเลขต่ำ ${lowCount} รอบ`;
-  else if (doublesCount > 0) patternTrait = `ผู้พบเลขเบิ้ล ${doublesCount} ครั้ง`;
-  else patternTrait = `ผู้เลือกสมดุล ${evenPct}/${oddPct}`;
+  let patternMark;
+  if (evenPct >= 60) patternMark = `พลังเลขคู่ ${evenPct}%`;
+  else if (oddPct >= 60) patternMark = `พลังเลขคี่ ${oddPct}%`;
+  else if (highCount > lowCount) patternMark = `เอนเอียงเลขสูง ${highCount} งวด`;
+  else if (lowCount > highCount) patternMark = `เอนเอียงเลขต้น ${lowCount} งวด`;
+  else if (doublesCount > 0) patternMark = `พบเลขเบิ้ล ${doublesCount} ครั้ง`;
+  else patternMark = `เลือกเลขสมดุล ${firstPick}–${latestPick}`;
 
-  const timeTraitByKey = {
-    morning: 'รุ่งอรุณ',
-    noon: 'กลางวัน',
-    afternoon: 'ยามบ่าย',
-    evening: 'ยามสนธยา',
-  };
-  const timeTrait = timeTraitByKey[ritual.key] || 'กาลเวลา';
-
-  // Employee code is the unique rune: the title remains behavior-led and cannot collide
-  // for two distinct participants, even when their observed habits are identical.
-  return `${roleByArchetype[archetypeKey] || 'จอมเวท'} • ${numberTrait} • ${patternTrait} • ${timeTrait} • ตราอาคม ${emp.id}`;
+  // The personal behavior marks are based on the player's own selection trail.
+  // The employee code is appended as a unique rune so no two participants share a title.
+  return `${roleByArchetype[archetypeKey] || 'จอมเวท'} • ${behaviorMark} • ${patternMark} • ตรา ${emp.id}`;
 }
 
 function selectTopAwardWinners(candidates, { compare, tieKey, metric }) {
