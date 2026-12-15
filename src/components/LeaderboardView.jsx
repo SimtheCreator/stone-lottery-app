@@ -128,12 +128,12 @@ export default function LeaderboardView({
         <p className="oracle-eyebrow">Stone Lottery • Hall of Fame 2026</p>
         <h1 className="oracle-title">ทำเนียบอันดับ &amp; รางวัลแห่งปี</h1>
         <p className="oracle-subtitle">
-          รวมอันดับคะแนนโชคชะตาและรางวัลพิเศษจากสถิติจริงของจอมเวททุกคนตลอดปี 2026
+          อันดับและรางวัลจากสถิติการเลือกเลขปี 2026
         </p>
 
         {!board.hasDrawResults && (
           <div className="lb-notice">
-            หมายเหตุ: ขณะนี้ยังไม่ได้เชื่อมผลรางวัลที่ประกาศแล้ว อันดับจึงคำนวณจากความสม่ำเสมอ, Streak และสไตล์การเลือกเลข (เมื่อ Deploy บน Vercel หรือเปิด Admin Dashboard ผลตรง/เฉียดจะแสดงครบอัตโนมัติ)
+            หมายเหตุ: ยังไม่มีผลรางวัลที่บันทึกไว้ จึงยังไม่นับสถิติเลขตรง เฉียด และสลับหลัก
           </div>
         )}
 
@@ -167,7 +167,7 @@ export default function LeaderboardView({
         {/* Special Awards: show a compact preview and open the full tied-winner register when needed. */}
         <h2 className="lb-section-heading">🏅 รางวัลพิเศษประจำปี 2026</h2>
         <p className="lb-awards-intro">
-          ผู้ที่มีสถิติเท่ากันตามเกณฑ์ตัดสินจะได้รับรางวัลร่วมกัน รายชื่อทั้งหมดอยู่ในพงศาวดารของแต่ละรางวัล
+          ผู้ที่ได้สถิติเท่ากันจะได้รับรางวัลร่วมกัน
         </p>
         <div className="lb-awards-grid oracle-stagger">
           {board.awards.map((award) => (
@@ -236,7 +236,7 @@ export default function LeaderboardView({
                 <th>ฉายาเฉพาะบุคคล</th>
                 <th>งวด</th>
                 <th>Streak</th>
-                <th>ตรง / เฉียด / สลับ</th>
+                <th>ผลรางวัล</th>
                 <th>เลขเด่น</th>
                 <th>คะแนนรวม</th>
               </tr>
@@ -259,9 +259,7 @@ export default function LeaderboardView({
                     <td>
                       {board.hasDrawResults ? (
                         <span>
-                          <strong style={{ color: '#99ecff' }}>{player.exactCount}</strong> /{' '}
-                          <strong style={{ color: '#ffd475' }}>{player.nearCount}</strong> /{' '}
-                          {player.swappedCount}
+                          ตรง {player.exactCount} · เฉียด {player.nearCount} · กลับหลัก {player.swappedCount} · หน่วยตรง {player.tailCount}
                         </span>
                       ) : (
                         <span style={{ color: '#b9aee0' }}>—</span>
