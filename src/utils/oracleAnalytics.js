@@ -169,7 +169,7 @@ const getBangkokYear = (timestampMs) => {
   return Number(year) || null;
 };
 
-export function buildRoundsFromFirebase(selections = {}, archives = [], drawResults = []) {
+export function buildRoundsFromFirebase(selections = {}, archives = [], drawResults = [], gateSettings = {}) {
   const officialDrawDatesByYear = new Map();
   drawResults.forEach((result) => {
     const drawDate = String(result?.drawDate || result?.id || '').slice(0, 10);
@@ -246,9 +246,11 @@ export function buildRoundsFromFirebase(selections = {}, archives = [], drawResu
       roundIndex: rounds.length + 1,
       id: 'current-round',
       createdAtMs: Math.max(...currentPicks.map((p) => p.timestampMs), Date.now()),
-      openedAtMs: sortedArchives.length > 0
-        ? toMillis(sortedArchives[sortedArchives.length - 1]?.createdAt)
-        : 0,
+      openedAtMs: gateSettings.mode === 'auto' && toMillis(gateSettings.openAt) > 0
+        ? toMillis(gateSettings.openAt)
+        : sortedArchives.length > 0
+          ? toMillis(sortedArchives[sortedArchives.length - 1]?.createdAt)
+          : 0,
       isCurrent: true,
       picks: currentPicks,
     });
@@ -857,8 +859,8 @@ function selectTopAwardWinners(candidates, { compare, tieKey, metric }) {
   });
 }
 
-export function buildLeaderboardData(selections = {}, archives = [], drawResults = []) {
-  const rounds = buildRoundsFromFirebase(selections, archives, drawResults);
+export function buildLeaderboardData(selections = {}, archives = [], drawResults = [], gateSettings = {}) {
+  const rounds = buildRoundsFromFirebase(selections, archives, drawResults, gateSettings);
   const participants = listParticipantsWithHistory(rounds);
   const profiles = participants
     .map((p) => computeOracleProfile(p.code, rounds))
@@ -964,7 +966,7 @@ export function buildLeaderboardData(selections = {}, archives = [], drawResults
     metric: (p) => `เปลี่ยนเลข ${p.uniqueCount} แบบ (${p.uniqueRatio}% ของงวด)`,
   });
 
-  const topFastest = selectTopAwardWinners(scored.filter((p) => p.fastestAwardEligible), {
+  const topFastest = selectTopAwardWinners(scored.filter((p) => p.fastestAwardEligible && p.fastestElapsedMs !== null), {
     compare: (a, b) =>
       a.weightedAverageMinutes - b.weightedAverageMinutes ||
       b.totalRounds - a.totalRounds ||
