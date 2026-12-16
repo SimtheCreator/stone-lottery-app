@@ -1000,7 +1000,7 @@ export function buildLeaderboardData(selections = {}, archives = [], drawResults
         a.afterNineAverageMinutes - b.afterNineAverageMinutes ||
         b.totalRounds - a.totalRounds,
       tieKey: (p) => String(p.afterNineAverageMinutes),
-      metric: (p) => `เข้าร่วม ${p.totalRounds} งวด • เวลาเฉลี่ย ${p.afterNineAverageTimeLabel} • คำนวณจาก ${p.afterNineSampleCount} งวด (ไม่นับก่อน 09:00 น.)`,
+      metric: (p) => `เข้าร่วม ${p.totalRounds} งวด • เวลาเฉลี่ย ${p.afterNineAverageTimeLabel}`,
     }
   );
 
@@ -1049,7 +1049,7 @@ export function buildLeaderboardData(selections = {}, archives = [], drawResults
       id: 'clutch',
       icon: '🌙',
       title: 'คนไวสุด',
-      subtitle: 'เรียงจากเวลาเฉลี่ยที่เลือกเลขเร็วที่สุด โดยไม่นับรายการก่อน 09:00 น.',
+      subtitle: 'เรียงจากเวลาเฉลี่ยที่เลือกเลขเร็วที่สุด',
       winners: topFastest,
       emptyNote: 'ยังไม่มีข้อมูลเวลาเลือกเลขตั้งแต่ 09:00 น. ที่เพียงพอ',
     },
