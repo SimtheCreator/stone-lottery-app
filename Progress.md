@@ -276,7 +276,7 @@
 - Vercel Preview ของ PR #14 รายงาน Ready ก่อน merge; กำลังตรวจ Production deployment หลัง merge
 
 
-## Milestone: Weighted Fastest Award & Relationship-Status Love Readings (PR in progress)
+## Milestone: Weighted Fastest Award & Relationship-Status Love Readings
 
 - ปรับรางวัล `คนไวสุด` จากการเรียงเวลาเฉลี่ยดิบ เป็นค่าเฉลี่ยเวลาแบบถ่วงน้ำหนักตามจำนวนงวดที่ร่วม
 - คำนวณฐานเวลาเฉลี่ยรวมจากทุกครั้งที่ผู้เล่นทั้งหมดเข้าร่วม แล้วใช้เป็น prior 3 งวด: `(เวลาเฉลี่ยของคน × จำนวนงวด + เวลาเฉลี่ยรวม × 3) ÷ (จำนวนงวด + 3)` เพื่อดึงผู้ที่มีตัวอย่างน้อยเข้าหาค่าเฉลี่ยกลาง ไม่ให้ได้เปรียบจากการเล่นน้อยครั้ง
@@ -285,4 +285,5 @@
 - ข้อมูลบนการ์ดแสดงจำนวนงวดที่ร่วม, เวลาเฉลี่ยถ่วงน้ำหนัก, และเวลาที่เร็วที่สุด
 - คำทำนายความรักแยก 4 สถานะ: คนโสด, มีคนคุย, มีแฟน, และมีคู่ครอง โดยมีคำพยากรณ์และคำแนะนำสำหรับแต่ละสถานะในทุกกลุ่มพฤติกรรมหลัก 5 กลุ่ม
 - ไม่เพิ่มฟิลด์สถานะความสัมพันธ์ในฐานข้อมูล และไม่เปลี่ยนสูตรคะแนนอันดับทั่วไป
-- อยู่บน branch `feature/weighted-fastest-and-love-statuses`; รอ Vercel Preview และ review ก่อน merge
+- รวมเข้า `main` ผ่าน PR #15 (`Weight fastest award by participation and split love readings by relationship stage`) ด้วย squash commit `6b6e33a1c6f812c4184e644c752fea058c955df2`
+- Vercel Preview ของ PR #15 รายงาน Ready ก่อน merge; กำลังตรวจ Production deployment หลัง merge
