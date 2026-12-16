@@ -251,7 +251,7 @@
 - Vercel Preview ของ PR #12 รายงาน Ready ก่อน merge; Production deployment ของ main เวอร์ชันนี้กำลังตรวจสอบ
 
 
-## Milestone: Oracle Profile Crash & Participation Count Correction (PR in progress)
+## Milestone: Oracle Profile Crash & Participation Count Correction
 
 - แก้สาเหตุหน้า Chapter VI ว่าง: `computeOracleProfile` คำนวณ `forecastOverview`, `forecastSections` และ `closeCount` ไว้ใน personalized object แต่ไม่ได้ส่งกลับเข้า profile; หน้า Chapter VI เรียก `profile.forecastSections.map` จึงเกิด runtime error
 - ส่งคืน `forecastOverview`, `forecastSections`, `matchedCount` และ `closeCount` ให้หน้า Oracle ใช้ครบแล้ว และเพิ่ม fallback ป้องกัน Chapter VI กลายเป็นหน้าว่างถ้าข้อมูลคำพยากรณ์ไม่ครบ
@@ -260,4 +260,5 @@
 - เวลาเฉลี่ยยังคำนวณจาก timestamp ของทุกงวดที่บุคคลนั้นเข้าร่วม หารด้วยจำนวนงวดที่เข้าร่วม; เวลาเร็วสุดใช้ timestamp ที่เร็วที่สุดในประวัติของคนนั้น
 - เพิ่ม effect ให้ Oracle ที่เปิดค้างอยู่คำนวณโปรไฟล์ใหม่เมื่อ selections/archives/draw results เปลี่ยนจาก Firestore listener โดยไม่ต้องออกจากหน้าแล้วเข้าใหม่
 - `src/App.jsx` ใช้ `onSnapshot(selectionsCol)` จึงรับการเพิ่ม/แก้ไขการเลือกเลขแบบ realtime; งวด 17 ธ.ค. จะถูกรวมเมื่อเจ้าตัวเลือกเลขในงวดนั้น
-- อยู่บน branch `fix/oracle-profile-missing-fields-and-round-count`; รอ Vercel Preview และ review ก่อน merge
+- รวมเข้า `main` ผ่าน PR #13 (`Fix Oracle blank finale and active-round participation count`) ด้วย squash commit `3e29e4364f940e4c5b2d92a71bdb38fd8e36a8ce`
+- Vercel Preview ของ PR #13 รายงาน `Ready` ก่อน merge; Production deployment ของ commit merge กำลังตรวจสอบ
