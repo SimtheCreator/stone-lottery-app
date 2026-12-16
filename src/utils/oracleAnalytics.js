@@ -409,14 +409,15 @@ function buildPersonalizedOracle(stats) {
     ? `ด้านผลตัวเลขที่ผ่านมา คุณมีผลตรงเป๊ะ ${exactCount} ครั้ง เฉียด ${nearCount} ครั้ง สลับหลัก ${swappedCount} ครั้ง และถูก 1 หลัก ${oneDigitCount} ครั้ง`
     : '';
 
-  const prophecyText = [
+  const prophecyParagraphs = [
     `ฉายาของคุณคือ “${archetype.thTitle}”`,
     behavior.personality,
-    `จุดเด่นของคุณคือ ${behavior.strength} แต่สิ่งที่ควรระวังคือ ${behavior.caution}`,
+    `จุดเด่นของคุณคือ ${behavior.strength} ส่วนสิ่งที่ควรระวังคือ ${behavior.caution}`,
     `${repeatReading} ${parityReading} และ${rangeReading}`,
     `คุณมักเข้ามาเลือกเลขในช่วง ${ritual.range} โดยมีเวลาเฉลี่ย ${avgTimeLabel}`,
     resultReading,
-  ].filter(Boolean).join(' ');
+  ].filter(Boolean);
+  const prophecyText = prophecyParagraphs.join('\n\n');
 
   const historyFingerprint = history.map((item) => item.pick).join('-');
   const luckySeed = hashCodeStr(`${stats.emp.id}-${historyFingerprint}`);
@@ -499,7 +500,11 @@ function buildPersonalizedOracle(stats) {
     { key: 'love', icon: '♡', title: 'ความรัก', omen: fortune.love[0], advice: fortune.love[1], cases: loveCases },
   ];
 
-  const forecastOverview = `ปี 2570 ไพ่ “${archetype.thTitle}” ชวนให้คุณใช้จุดเด่นของตัวเองให้เต็มที่ จุดแข็งของคุณคือ ${behavior.strength} ส่วนคำเตือนสำคัญคือ ${behavior.caution} ปีนี้จะก้าวหน้าได้ดีเมื่อคุณใช้ความถนัดควบคู่กับการรู้จังหวะผ่อนหนักผ่อนเบา`;
+  const forecastOverviewParagraphs = [
+    `ปี 2570 ไพ่ “${archetype.thTitle}” ชวนให้คุณใช้จุดเด่นของตัวเองให้เต็มที่ จุดแข็งของคุณคือ ${behavior.strength}`,
+    `สิ่งที่ควรระวังคือ ${behavior.caution} ปีนี้จะก้าวหน้าได้ดีเมื่อคุณใช้ความถนัดควบคู่กับการรู้จังหวะผ่อนหนักผ่อนเบา`,
+  ];
+  const forecastOverview = forecastOverviewParagraphs.join('\n\n');
   const exportForecastText = `ปี 2570 ไพ่ “${archetype.thTitle}” ชวนให้คุณใช้จุดเด่นด้าน${behavior.strength} ${fortune.work[1]}`;
   const forecastText = [
     forecastOverview,
@@ -511,8 +516,10 @@ function buildPersonalizedOracle(stats) {
 
   return {
     prophecyText,
+    prophecyParagraphs,
     forecastText,
     forecastOverview,
+    forecastOverviewParagraphs,
     exportForecastText,
     forecastSections,
     luckyNumber2570,
