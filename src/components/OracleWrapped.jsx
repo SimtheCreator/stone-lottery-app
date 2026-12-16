@@ -947,15 +947,12 @@ export default function OracleWrapped({
             <p className="oracle-eyebrow">Chapter VI • Grand Finale</p>
             <h1 className="oracle-title oracle-personal-title">{profile.personalTitle}</h1>
             <p className="oracle-subtitle" style={{ marginBottom: '12px' }}>
-              ลายเซ็นตัวเลขของคุณ: {profile.behaviorTagline} • {profile.archetype.element}
+              คำอ่านบุคลิกจากรูปแบบตัวเลข • {profile.archetype.element}
             </p>
             <div className="oracle-center-flex" style={{ marginBottom: '20px' }}>
               <div className="oracle-lucky-pill">
-                <span>{profile.auraAspect}</span>
-                <span>•</span>
-                <span>
-                  เลขเสริมชะตาปี 2570: <strong>{profile.luckyNumber2570}</strong>
-                </span>
+                <span>เลขเสริมชะตาเชิงสัญลักษณ์ปี 2570:</span>
+                <strong>{profile.luckyNumber2570}</strong>
               </div>
             </div>
 
@@ -981,12 +978,12 @@ export default function OracleWrapped({
                     <span aria-hidden="true">✧</span>
                     <div>
                       <h2 className="oracle-block-heading">ทำไมคุณจึงได้ฉายานี้</h2>
-                      <p>รูปแบบการเลือกเลขของคุณสะท้อนบุคลิกบางด้านอย่างไร</p>
+                      <p>โหราจารย์อ่านจากเลขที่คุณชอบเลือกซ้ำและรูปแบบที่คุณมักเลือก</p>
                     </div>
                   </div>
                   <p className="oracle-block-text">{profile.prophecyText}</p>
                   <div className="oracle-reading-facts">
-                    <span>เลือกเลข {profile.totalRounds} ครั้ง</span>
+                    <span>เลือกเลข {profile.totalRounds} งวด</span>
                     <span>{profile.behaviorTagline}</span>
                     <span>จุดเด่น: {profile.behaviorStrength}</span>
                   </div>
