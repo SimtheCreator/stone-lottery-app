@@ -150,20 +150,31 @@ export function buildRoundsFromFirebase(selections = {}, archives = [], drawResu
     (a, b) => toMillis(a.createdAt) - toMillis(b.createdAt)
   );
 
-  const rounds = sortedArchives.map((archive, idx) => {
-    const roundMs = toMillis(archive.createdAt);
-    return {
-      roundIndex: idx + 1,
-      id: archive.id || `archive-${idx + 1}`,
-      createdAtMs: roundMs,
-      isCurrent: false,
-      picks: (archive.participants || []).map((p) => ({
+  // Only archives containing at least one real participant selection count as
+  // an official round. Empty archives or test-only archives (e.g. IL201) must
+  // not create artificial gaps in everybody else's streak or lower attendance.
+  const rounds = sortedArchives
+    .map((archive) => {
+      const roundMs = toMillis(archive.createdAt);
+      const picks = (archive.participants || []).map((p) => ({
         code: normalizeParticipantCode(p.name),
         pick: formatPadNumber(p.number),
         timestampMs: toMillis(p.timestamp) || roundMs,
-      })).filter((p) => p.code && p.pick),
-    };
-  });
+      })).filter((p) => (
+        p.code &&
+        p.pick &&
+        !EXCLUDED_PARTICIPANT_SET.has(p.code)
+      ));
+
+      return {
+        id: archive.id || `archive-${toMillis(archive.createdAt)}`,
+        createdAtMs: roundMs,
+        isCurrent: false,
+        picks,
+      };
+    })
+    .filter((round) => round.picks.length > 0)
+    .map((round, idx) => ({ ...round, roundIndex: idx + 1 }));
 
   const currentPicks = Object.entries(selections)
     .map(([numKey, data]) => ({
@@ -171,7 +182,11 @@ export function buildRoundsFromFirebase(selections = {}, archives = [], drawResu
       pick: formatPadNumber(data?.number || numKey),
       timestampMs: toMillis(data?.timestamp) || Date.now(),
     }))
-    .filter((p) => p.code && p.pick);
+    .filter((p) => (
+      p.code &&
+      p.pick &&
+      !EXCLUDED_PARTICIPANT_SET.has(p.code)
+    ));
 
   if (currentPicks.length > 0) {
     rounds.push({
