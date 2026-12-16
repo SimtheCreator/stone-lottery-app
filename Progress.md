@@ -249,3 +249,15 @@
 - ไม่เปลี่ยนสูตรคะแนนและไม่แก้ไขข้อมูล Firestore
 - รวมเข้า `main` ผ่าน PR #12 (`Show only participation and verified result stats on leaderboard`) ด้วย squash commit `be1dd2f27c414c59094529e0505c1a28ea3c6c1c`
 - Vercel Preview ของ PR #12 รายงาน Ready ก่อน merge; Production deployment ของ main เวอร์ชันนี้กำลังตรวจสอบ
+
+
+## Milestone: Oracle Profile Crash & Participation Count Correction (PR in progress)
+
+- แก้สาเหตุหน้า Chapter VI ว่าง: `computeOracleProfile` คำนวณ `forecastOverview`, `forecastSections` และ `closeCount` ไว้ใน personalized object แต่ไม่ได้ส่งกลับเข้า profile; หน้า Chapter VI เรียก `profile.forecastSections.map` จึงเกิด runtime error
+- ส่งคืน `forecastOverview`, `forecastSections`, `matchedCount` และ `closeCount` ให้หน้า Oracle ใช้ครบแล้ว และเพิ่ม fallback ป้องกัน Chapter VI กลายเป็นหน้าว่างถ้าข้อมูลคำพยากรณ์ไม่ครบ
+- แก้ denominator อัตราเข้าร่วม: งวดปัจจุบันที่ยังเปิดอยู่ไม่ถือเป็นงวดที่พลาดสำหรับผู้ที่ยังไม่ได้เลือก; นับงวดปัจจุบันเพิ่มเฉพาะเมื่อบุคคลนั้นเลือกในงวดปัจจุบันแล้ว
+- ตัวอย่าง: 12 งวดที่ปิดแล้วและร่วมครบ 12 งวด = 12/12 (100%); หากเข้าร่วมงวดปัจจุบันเพิ่ม จะเป็น 13/13 (100%); หากพลาดงวดที่ปิดไปแล้วหนึ่งงวด จะสะท้อนเป็น 11/12 หรือ 12/13 ตามการเข้าร่วมงวดปัจจุบัน
+- เวลาเฉลี่ยยังคำนวณจาก timestamp ของทุกงวดที่บุคคลนั้นเข้าร่วม หารด้วยจำนวนงวดที่เข้าร่วม; เวลาเร็วสุดใช้ timestamp ที่เร็วที่สุดในประวัติของคนนั้น
+- เพิ่ม effect ให้ Oracle ที่เปิดค้างอยู่คำนวณโปรไฟล์ใหม่เมื่อ selections/archives/draw results เปลี่ยนจาก Firestore listener โดยไม่ต้องออกจากหน้าแล้วเข้าใหม่
+- `src/App.jsx` ใช้ `onSnapshot(selectionsCol)` จึงรับการเพิ่ม/แก้ไขการเลือกเลขแบบ realtime; งวด 17 ธ.ค. จะถูกรวมเมื่อเจ้าตัวเลือกเลขในงวดนั้น
+- อยู่บน branch `fix/oracle-profile-missing-fields-and-round-count`; รอ Vercel Preview และ review ก่อน merge
