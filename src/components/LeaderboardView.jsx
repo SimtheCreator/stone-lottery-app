@@ -42,9 +42,7 @@ export default function LeaderboardView({
     return board.rankings.filter(
       (player) =>
         player.emp.id.includes(q) ||
-        getParticipantNickname(player.emp.id).toUpperCase().includes(q) ||
-        player.personalTitle.toUpperCase().includes(q) ||
-        player.signature.num.includes(q)
+        getParticipantNickname(player.emp.id).toUpperCase().includes(q)
     );
   }, [board.rankings, searchTerm]);
 
@@ -206,20 +204,38 @@ export default function LeaderboardView({
             {podium.map((player, idx) => (
               <div key={player.emp.id} className={`lb-podium-card rank-${idx + 1}`}>
                 <div className="lb-podium-medal">{MEDAL_LABELS[idx]}</div>
-                <div className="lb-podium-rank">อันดับ #{idx + 1}</div>
                 <div className="lb-podium-code">{getParticipantNickname(player.emp.id) || player.emp.id}</div>
                 <div className="lb-podium-employee-id">รหัส {player.emp.id}</div>
-                <div className="lb-podium-alias">{player.personalTitle}</div>
                 <div className="lb-podium-score">คะแนนอันดับ {player.luckPoints}</div>
-                <div className="lb-podium-stats">
-                  <span>{player.totalRounds} งวด</span>
-                  <span>•</span>
-                  <span>ต่อเนื่องสูงสุด {player.maxStreak} งวด</span>
-                  {board.hasDrawResults && (
+                <div className="lb-podium-stats" aria-label="สถิติการเข้าร่วมและผลรางวัล">
+                  <div className="lb-podium-stat">
+                    <strong>{player.totalRounds}</strong>
+                    <span>เข้าร่วม (งวด)</span>
+                  </div>
+                  {player.hasDrawResults ? (
                     <>
-                      <span>•</span>
-                      <span>ตรง {player.exactCount} / เฉียด {player.nearCount}</span>
+                      <div className="lb-podium-stat">
+                        <strong>{player.exactCount}</strong>
+                        <span>ตรงเป๊ะ</span>
+                      </div>
+                      <div className="lb-podium-stat">
+                        <strong>{player.nearCount}</strong>
+                        <span>เฉียด</span>
+                      </div>
+                      <div className="lb-podium-stat">
+                        <strong>{player.swappedCount}</strong>
+                        <span>สลับหลัก</span>
+                      </div>
+                      <div className="lb-podium-stat">
+                        <strong>{player.oneDigitCount}</strong>
+                        <span>ถูก 1 หลัก</span>
+                      </div>
                     </>
+                  ) : (
+                    <div className="lb-podium-stat lb-podium-stat-pending">
+                      <strong>—</strong>
+                      <span>รอผล Archive ที่ยืนยัน</span>
+                    </div>
                   )}
                 </div>
               </div>
@@ -269,8 +285,8 @@ export default function LeaderboardView({
             className="lb-search-input"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="ค้นหาชื่อเล่น รหัสพนักงาน หรือฉายา..."
-            aria-label="ค้นหาชื่อเล่น รหัสพนักงาน หรือฉายา"
+            placeholder="ค้นหาชื่อเล่นหรือรหัสพนักงาน..."
+            aria-label="ค้นหาชื่อเล่นหรือรหัสพนักงาน"
           />
         </div>
 
@@ -280,11 +296,11 @@ export default function LeaderboardView({
               <tr>
                 <th>อันดับ</th>
                 <th>ชื่อเล่น / รหัสพนักงาน</th>
-                <th>ฉายาเฉพาะบุคคล</th>
-                <th>งวดที่ร่วม</th>
-                <th>ต่อเนื่องสูงสุด</th>
-                <th>ผลรางวัล</th>
-                <th>เลขเด่น</th>
+                <th>เข้าร่วม (งวด)</th>
+                <th>ตรงเป๊ะ</th>
+                <th>เฉียด</th>
+                <th>สลับหลัก</th>
+                <th>ถูก 1 หลัก</th>
                 <th>คะแนนอันดับ</th>
               </tr>
             </thead>
@@ -300,23 +316,11 @@ export default function LeaderboardView({
                       <strong>{getParticipantNickname(player.emp.id) || player.emp.id}</strong>
                       {getParticipantNickname(player.emp.id) && <span>รหัส {player.emp.id}</span>}
                     </td>
-                    <td className="lb-persona-cell">
-                      <strong className="lb-persona-title">{player.personalTitle}</strong>
-                    </td>
                     <td>{player.totalRounds}</td>
-                    <td>{player.maxStreak}</td>
-                    <td>
-                      {board.hasDrawResults ? (
-                        <span>
-                          ตรง {player.exactCount} · เฉียด {player.nearCount} · กลับหลัก {player.swappedCount} · ถูก 1 หลัก {player.oneDigitCount} รอบ
-                        </span>
-                      ) : (
-                        <span style={{ color: '#b9aee0' }}>—</span>
-                      )}
-                    </td>
-                    <td className="oracle-num-cell">
-                      {player.hasRepeats ? `${player.signature.num} (${player.signature.count}x)` : player.latestPick}
-                    </td>
+                    <td>{player.hasDrawResults ? player.exactCount : '—'}</td>
+                    <td>{player.hasDrawResults ? player.nearCount : '—'}</td>
+                    <td>{player.hasDrawResults ? player.swappedCount : '—'}</td>
+                    <td>{player.hasDrawResults ? player.oneDigitCount : '—'}</td>
                     <td style={{ fontWeight: 700, color: '#ffd475' }}>{player.luckPoints}</td>
                   </tr>
                 );
