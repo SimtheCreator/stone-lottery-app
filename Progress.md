@@ -324,3 +324,14 @@
 - Static simulation ตามอาการจริง: 13 Archive snapshots แต่ 12 วันออกรางวัลทางการ, ผู้เล่นเข้าครบ 12 วัน → 12/12 = 100%, Streak 12
 - รวมเข้า `main` ผ่าน PR #19 (`Use official 2026 draw count and widen love forecast cards`) ด้วย squash commit `7d8620f13470367ae0eb07b18f0753387c45bc16`
 - Vercel Preview ของ PR #19 รายงาน Ready ก่อน merge; กำลังตรวจ Production deployment หลัง merge
+
+
+## Milestone: Oracle Paragraph Spacing & Thai Heading Wrap (PR in progress)
+
+- แยกคำอธิบายฉายาออกเป็นย่อหน้าตามประเด็น: ชื่อฉายา/ความหมาย, บุคลิกที่สะท้อน, จุดเด่นและสิ่งที่ควรระวัง, รูปแบบตัวเลข, เวลาและผลที่ผ่านมา
+- แยกบทนำคำพยากรณ์ปี 2570 เป็น 2 ย่อหน้า เพื่อให้อ่านเป็นจังหวะและไม่เป็นข้อความยาวต่อเนื่อง
+- เปลี่ยน JSX จาก paragraph เดียวเป็น paragraph elements จริง พร้อมระยะห่างระหว่างย่อหน้าที่สม่ำเสมอ
+- ปรับการขึ้นบรรทัดของภาษาไทยเป็น normal word breaking ไม่ใช้ emergency break กลางคำในข้อความคำทำนาย
+- ล็อกหัวข้อการ์ดไม่ให้ตัดกลางวลี เช่น “สุขภาพและพลังใจ”; ใช้ขนาดตัวอักษรแบบ responsive และไม่ย่อจนอ่านยาก
+- ไม่เปลี่ยนเนื้อหาคำทำนาย สูตรคำนวณ สถิติ หรือข้อมูล Firestore
+- อยู่บน branch `fix/oracle-paragraphs-and-heading-wrap`; รอ Vercel Preview ก่อน merge

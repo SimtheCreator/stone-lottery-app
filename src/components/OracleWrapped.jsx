@@ -981,7 +981,13 @@ export default function OracleWrapped({
                       <p>โหราจารย์อ่านจากเลขที่คุณชอบเลือกซ้ำและรูปแบบที่คุณมักเลือก</p>
                     </div>
                   </div>
-                  <p className="oracle-block-text">{profile.prophecyText}</p>
+                  <div className="oracle-block-text oracle-prophecy-copy">
+                    {Array.isArray(profile.prophecyParagraphs) && profile.prophecyParagraphs.length > 0
+                      ? profile.prophecyParagraphs.map((paragraph, index) => (
+                        <p key={`prophecy-${index}`}>{paragraph}</p>
+                      ))
+                      : <p>{profile.prophecyText}</p>}
+                  </div>
                   <div className="oracle-reading-facts">
                     <span>เลือกเลข {profile.totalRounds} งวด</span>
                     <span>{profile.behaviorTagline}</span>
@@ -992,7 +998,13 @@ export default function OracleWrapped({
                 <section className="oracle-forecast-block oracle-fortune-overview">
                   <p className="oracle-fortune-kicker">THE STONE ORACLE · YEAR 2570</p>
                   <h2 className="oracle-block-heading">คำพยากรณ์ดวงชะตาปี 2570</h2>
-                  <p className="oracle-block-text">{profile.forecastOverview || profile.forecastText || 'คำพยากรณ์ประจำปีของคุณกำลังเตรียมพร้อม'}</p>
+                  <div className="oracle-block-text oracle-forecast-intro">
+                    {Array.isArray(profile.forecastOverviewParagraphs) && profile.forecastOverviewParagraphs.length > 0
+                      ? profile.forecastOverviewParagraphs.map((paragraph, index) => (
+                        <p key={`forecast-intro-${index}`}>{paragraph}</p>
+                      ))
+                      : <p>{profile.forecastOverview || profile.forecastText || 'คำพยากรณ์ประจำปีของคุณกำลังเตรียมพร้อม'}</p>}
+                  </div>
                   <div className="oracle-fortune-grid">
                     {Array.isArray(profile.forecastSections) && profile.forecastSections.length > 0 ? profile.forecastSections.map((section) => (
                       <article className={`oracle-fortune-card oracle-fortune-${section.key}`} key={section.key}>
