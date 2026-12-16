@@ -313,7 +313,7 @@
 - อยู่บน branch `fix/real-round-only-streak-and-participation`; รอ Vercel Preview ก่อน merge
 
 
-## Milestone: Official Draw Count & Wider Love Reading (PR in progress)
+## Milestone: Official Draw Count & Wider Love Reading
 
 - แก้ปัญหา 12/13 (92%) โดยเปลี่ยนตัวหารปี 2026 จากจำนวน Archive snapshots เป็นจำนวนวันออกรางวัลทางการที่ไม่ซ้ำกันในรายการ `draw_results`; จำนวนผลทางการเป็นแหล่งอ้างอิงจำนวนงวดของปีนั้น ส่วน Archive ใช้เก็บประวัติการเลือกเลขเท่านั้น
 - ใช้ปีตามเวลา Asia/Bangkok และจำกัด Year-End Oracle ให้ใช้ประวัติปี 2026 เท่านั้น
@@ -322,4 +322,5 @@
 - ปรับคำทำนายให้แสดงการงาน การเงิน สุขภาพเป็น 3 การ์ดแถวบน และความรักเต็มความกว้างด้านล่าง โดยจัด 4 สถานะความสัมพันธ์เป็น 2x2; เมื่อหน้าจอเล็กมากจะเปลี่ยนเป็น 1 คอลัมน์
 - ไม่ลบ/เขียนทับ Archive, ไม่แก้ผลรางวัล, ไม่เปลี่ยนสูตรคะแนน Leaderboard และไม่เพิ่มข้อมูลสถานะความสัมพันธ์ลง Firestore
 - Static simulation ตามอาการจริง: 13 Archive snapshots แต่ 12 วันออกรางวัลทางการ, ผู้เล่นเข้าครบ 12 วัน → 12/12 = 100%, Streak 12
-- อยู่บน branch `fix/official-round-count-and-love-layout`; รอ Vercel Preview ก่อน merge
+- รวมเข้า `main` ผ่าน PR #19 (`Use official 2026 draw count and widen love forecast cards`) ด้วย squash commit `7d8620f13470367ae0eb07b18f0753387c45bc16`
+- Vercel Preview ของ PR #19 รายงาน Ready ก่อน merge; กำลังตรวจ Production deployment หลัง merge
