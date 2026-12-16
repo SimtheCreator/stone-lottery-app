@@ -667,6 +667,27 @@ export function computeOracleProfile(empCode, rounds) {
     Infinity
   );
   const fastestTimeLabel = formatAvgHourLabel(Number.isFinite(fastestHour) ? fastestHour : avgHour);
+
+  // The historic gate-open event was not recorded reliably. Use each person's
+  // average selection clock time instead, and exclude any selection before
+  // 09:00 Bangkok time. Only real selection timestamps count; archive/reset
+  // timestamps are not valid substitutes for a participant's selection time.
+  const afterNineSamples = history.filter((item) => (
+    Number.isFinite(item.selectedAtMs)
+    && item.selectedAtMs > 0
+    && Number.isFinite(item.hour)
+    && item.hour >= 9
+  ));
+  const afterNineAverageHour = afterNineSamples.length > 0
+    ? afterNineSamples.reduce((sum, item) => sum + item.hour, 0) / afterNineSamples.length
+    : null;
+  const afterNineAverageMinutes = afterNineAverageHour !== null
+    ? Math.round(afterNineAverageHour * 60)
+    : null;
+  const afterNineAverageTimeLabel = afterNineAverageHour !== null
+    ? formatAvgHourLabel(afterNineAverageHour)
+    : 'ไม่มีข้อมูลหลัง 09:00 น.';
+
   const elapsedSamples = history
     .map((item) => item.elapsedSinceOpenMs)
     .filter((value) => Number.isFinite(value) && value >= 0);
@@ -768,6 +789,10 @@ export function computeOracleProfile(empCode, rounds) {
     fastestElapsedMs,
     fastestElapsedTimeLabel,
     fastestElapsedCount: elapsedSamples.length,
+    afterNineAverageHour,
+    afterNineAverageMinutes,
+    afterNineAverageTimeLabel,
+    afterNineSampleCount: afterNineSamples.length,
     ritual,
     signature,
     hasRepeats,
@@ -966,14 +991,18 @@ export function buildLeaderboardData(selections = {}, archives = [], drawResults
     metric: (p) => `เปลี่ยนเลข ${p.uniqueCount} แบบ (${p.uniqueRatio}% ของงวด)`,
   });
 
-  const topFastest = selectTopAwardWinners(scored.filter((p) => p.fastestAwardEligible && p.fastestElapsedMs !== null), {
-    compare: (a, b) =>
-      a.weightedAverageMinutes - b.weightedAverageMinutes ||
-      b.totalRounds - a.totalRounds ||
-      Math.round(a.avgHour * 60) - Math.round(b.avgHour * 60),
-    tieKey: (p) => `${p.weightedAverageMinutes}:${p.totalRounds}:${Math.round(p.avgHour * 60)}:${Math.round(p.fastestHour * 60)}`,
-    metric: (p) => `เข้าร่วม ${p.totalRounds} งวด • เวลาเฉลี่ย ${p.weightedAverageTimeLabel} • เร็วที่สุดหลังเปิดลาน ${p.fastestElapsedTimeLabel}`,
-  });
+  const topFastest = selectTopAwardWinners(
+    scored.filter((p) => p.fastestAwardEligible && p.afterNineAverageMinutes !== null),
+    {
+      // A lower average clock time is faster. The displayed minute is also
+      // used as the tie key, so equal displayed averages share the same rank.
+      compare: (a, b) =>
+        a.afterNineAverageMinutes - b.afterNineAverageMinutes ||
+        b.totalRounds - a.totalRounds,
+      tieKey: (p) => String(p.afterNineAverageMinutes),
+      metric: (p) => `เข้าร่วม ${p.totalRounds} งวด • เวลาเฉลี่ย ${p.afterNineAverageTimeLabel} • คำนวณจาก ${p.afterNineSampleCount} งวด (ไม่นับก่อน 09:00 น.)`,
+    }
+  );
 
   const awards = [
     {
@@ -1020,9 +1049,9 @@ export function buildLeaderboardData(selections = {}, archives = [], drawResults
       id: 'clutch',
       icon: '🌙',
       title: 'คนไวสุด',
-      subtitle: 'ให้ความสำคัญกับผู้ที่เข้าร่วมบ่อยและใช้เวลาเลือกเฉลี่ยเร็วที่สุด',
+      subtitle: 'เรียงจากเวลาเฉลี่ยที่เลือกเลขเร็วที่สุด โดยไม่นับรายการก่อน 09:00 น.',
       winners: topFastest,
-      emptyNote: 'ยังไม่มีผู้เข้าเกณฑ์',
+      emptyNote: 'ยังไม่มีข้อมูลเวลาเลือกเลขตั้งแต่ 09:00 น. ที่เพียงพอ',
     },
   ];
 
