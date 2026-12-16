@@ -400,8 +400,15 @@ export function computeOracleProfile(empCode, rounds) {
   if (history.length === 0) return null;
 
   const totalRounds = history.length;
-  const totalDrawsInYear = Math.max(rounds.length, totalRounds);
-  const participationPct = Math.round((totalRounds / totalDrawsInYear) * 100);
+  // An open board should not count as a missed round for people who have
+  // not entered it yet. Count it in the denominator only for participants
+  // who have already made a selection in that active round.
+  const completedRounds = rounds.filter((round) => !round.isCurrent).length;
+  const hasJoinedCurrentRound = history.some((item) => item.isCurrent);
+  const totalDrawsInYear = completedRounds + (hasJoinedCurrentRound ? 1 : 0);
+  const participationPct = totalDrawsInYear > 0
+    ? Math.min(100, Math.round((totalRounds / totalDrawsInYear) * 100))
+    : 0;
 
   let maxStreak = 0;
   let curStreak = 0;
@@ -567,6 +574,10 @@ export function computeOracleProfile(empCode, rounds) {
     leaderboardTitle: personalTitle,
     prophecyText: personalized.prophecyText,
     forecastText: personalized.forecastText,
+    forecastOverview: personalized.forecastOverview,
+    forecastSections: personalized.forecastSections,
+    matchedCount: personalized.matchedCount,
+    closeCount: personalized.closeCount,
     luckyNumber2570: personalized.luckyNumber2570,
     auraAspect: personalized.auraAspect,
   };

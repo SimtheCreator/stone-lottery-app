@@ -295,6 +295,15 @@ export default function OracleWrapped({
     [selections, archives, drawResults]
   );
 
+  // Keep an open Oracle reading synchronized with real-time Firestore updates.
+  // This ensures a new selection (including the Dec 17 round) refreshes the
+  // participant's average time, participation count and result statistics.
+  useEffect(() => {
+    if (stage !== 'story' || !profile?.emp?.id) return;
+    const refreshedProfile = computeOracleProfile(profile.emp.id, rounds);
+    if (refreshedProfile) setProfile(refreshedProfile);
+  }, [rounds, stage, profile?.emp?.id]);
+
   const enterStory = useCallback(
     (rawCode) => {
       const code = normalizeParticipantCode(rawCode);
@@ -986,9 +995,9 @@ export default function OracleWrapped({
                 <section className="oracle-forecast-block oracle-fortune-overview">
                   <p className="oracle-fortune-kicker">THE STONE ORACLE · YEAR 2570</p>
                   <h2 className="oracle-block-heading">คำพยากรณ์ดวงชะตาปี 2570</h2>
-                  <p className="oracle-block-text">{profile.forecastOverview}</p>
+                  <p className="oracle-block-text">{profile.forecastOverview || profile.forecastText || 'คำพยากรณ์ประจำปีของคุณกำลังเตรียมพร้อม'}</p>
                   <div className="oracle-fortune-grid">
-                    {profile.forecastSections.map((section) => (
+                    {Array.isArray(profile.forecastSections) && profile.forecastSections.length > 0 ? profile.forecastSections.map((section) => (
                       <article className={`oracle-fortune-card oracle-fortune-${section.key}`} key={section.key}>
                         <div className="oracle-fortune-card-head">
                           <span aria-hidden="true">{section.icon}</span>
@@ -997,7 +1006,9 @@ export default function OracleWrapped({
                         <p className="oracle-fortune-omen">{section.omen}</p>
                         <p className="oracle-fortune-advice">{section.advice}</p>
                       </article>
-                    ))}
+                    )) : (
+                      <p className="oracle-fortune-advice">คำพยากรณ์รายด้านยังไม่พร้อมแสดงในข้อมูลชุดนี้ กรุณากลับมาเปิดใหม่อีกครั้ง</p>
+                    )}
                   </div>
                   <div className="oracle-fortune-lucky">
                     <span>เลขเสริมชะตาเชิงสัญลักษณ์</span>
