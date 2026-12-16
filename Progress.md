@@ -289,7 +289,7 @@
 - Vercel Preview ของ PR #15 รายงาน Ready ก่อน merge; กำลังตรวจ Production deployment หลัง merge
 
 
-## Milestone: Thai-Safe Oracle Text & Remove Repeated Notes (PR in progress)
+## Milestone: Thai-Safe Oracle Text & Remove Repeated Notes
 
 - ลบข้อความกำกับซ้ำ ๆ ว่าเป็นการอ่านเพื่อความบันเทิง/ไม่รับประกันผล ออกจากหน้า Oracle และภาพการ์ด ตามที่ผู้ใช้แจ้ง
 - ย่อชื่อช่องเลขเสริมเป็น `เลขเสริมชะตาปี 2570` โดยยังคงเลขไว้
@@ -297,4 +297,5 @@
 - เปลี่ยนการตัดบรรทัดบน Canvas จากแยกทีละอักขระเป็น `Intl.Segmenter('th', { granularity: 'word' })` เพื่อรักษาคำภาษาไทย; หาก token ยาวเกินจริงค่อย fallback ไปตัดตาม grapheme
 - ปรับขนาดตัวอักษรลงได้ตามความยาวข้อความ แทนการหยุดวาดเมื่อถึงขอบเขตและทำให้ประโยคขาดตอน
 - เพิ่ม CSS ให้ข้อความคำทำนายใช้การตัดบรรทัดแบบปกติของภาษาไทย ไม่บังคับตัดกลางคำ และรองรับหน้าจอแคบ
-- อยู่บน branch `fix/oracle-thai-text-wrapping`; รอ Vercel Preview ก่อน merge
+- รวมเข้า `main` ผ่าน PR #17 (`Keep Thai Oracle text complete and remove repeated notes`) ด้วย squash commit `fe2b60119b5225e4096ca660c6d04c132ec49c06`
+- GitHub check ของ commit PR ล่าสุดรายงาน `success — Deployment has completed`; กำลังตรวจ Production deployment หลัง merge
