@@ -23,6 +23,7 @@ export default function LeaderboardView({
   selections,
   archives,
   drawResults,
+  gateSettings,
   onBackToMain,
   onOpenOracle,
 }) {
@@ -32,8 +33,8 @@ export default function LeaderboardView({
   const [awardPage, setAwardPage] = useState(0);
 
   const board = useMemo(
-    () => buildLeaderboardData(selections, archives, drawResults),
-    [selections, archives, drawResults]
+    () => buildLeaderboardData(selections, archives, drawResults, gateSettings),
+    [selections, archives, drawResults, gateSettings]
   );
 
   const filteredRankings = useMemo(() => {

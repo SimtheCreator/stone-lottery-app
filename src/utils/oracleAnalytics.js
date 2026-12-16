@@ -120,6 +120,19 @@ function formatAvgHourLabel(avgHour) {
   return `${String(adjHh).padStart(2, '0')}:${String(adjMm).padStart(2, '0')} น.`;
 }
 
+function formatElapsedDurationLabel(durationMs) {
+  if (!Number.isFinite(durationMs) || durationMs < 0) return 'ไม่มีข้อมูลเวลาเปิดลาน';
+
+  const totalSeconds = Math.round(durationMs / 1000);
+  if (totalSeconds < 60) return `${totalSeconds} วินาที`;
+
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return seconds > 0
+    ? `${minutes} นาที ${seconds} วินาที`
+    : `${minutes} นาที`;
+}
+
 export function classifyHit(pick, winning) {
   if (!winning || !/^\d{2}$/.test(winning)) return 'pending';
   if (pick === winning) return 'exact';
@@ -156,7 +169,7 @@ const getBangkokYear = (timestampMs) => {
   return Number(year) || null;
 };
 
-export function buildRoundsFromFirebase(selections = {}, archives = [], drawResults = []) {
+export function buildRoundsFromFirebase(selections = {}, archives = [], drawResults = [], gateSettings = {}) {
   const officialDrawDatesByYear = new Map();
   drawResults.forEach((result) => {
     const drawDate = String(result?.drawDate || result?.id || '').slice(0, 10);
@@ -177,13 +190,25 @@ export function buildRoundsFromFirebase(selections = {}, archives = [], drawResu
   // an official round. Empty archives or test-only archives (e.g. IL201) must
   // not create artificial gaps in everybody else's streak or lower attendance.
   const rounds = sortedArchives
-    .map((archive) => {
+    .map((archive, archiveIndex) => {
       const roundMs = toMillis(archive.createdAt);
-      const picks = (archive.participants || []).map((p) => ({
-        code: normalizeParticipantCode(p.name),
-        pick: formatPadNumber(p.number),
-        timestampMs: toMillis(p.timestamp) || roundMs,
-      })).filter((p) => (
+      // A reset archives the round that just ended and opens the next board.
+      // Therefore, the preceding archive's createdAt is the next round's start.
+      // The first historical archive has no preceding reset timestamp, unless
+      // an explicit openedAt was saved with that archive.
+      const previousResetMs = archiveIndex > 0
+        ? toMillis(sortedArchives[archiveIndex - 1]?.createdAt)
+        : 0;
+      const openedAtMs = toMillis(archive.openedAt) || previousResetMs;
+      const picks = (archive.participants || []).map((p) => {
+        const selectedAtMs = toMillis(p.timestamp);
+        return {
+          code: normalizeParticipantCode(p.name),
+          pick: formatPadNumber(p.number),
+          timestampMs: selectedAtMs || roundMs,
+          selectedAtMs: selectedAtMs || null,
+        };
+      }).filter((p) => (
         p.code &&
         p.pick &&
         !EXCLUDED_PARTICIPANT_SET.has(p.code)
@@ -192,6 +217,7 @@ export function buildRoundsFromFirebase(selections = {}, archives = [], drawResu
       return {
         id: archive.id || `archive-${toMillis(archive.createdAt)}`,
         createdAtMs: roundMs,
+        openedAtMs,
         isCurrent: false,
         picks,
       };
@@ -200,11 +226,15 @@ export function buildRoundsFromFirebase(selections = {}, archives = [], drawResu
     .map((round, idx) => ({ ...round, roundIndex: idx + 1 }));
 
   const currentPicks = Object.entries(selections)
-    .map(([numKey, data]) => ({
-      code: normalizeParticipantCode(data?.name),
-      pick: formatPadNumber(data?.number || numKey),
-      timestampMs: toMillis(data?.timestamp) || Date.now(),
-    }))
+    .map(([numKey, data]) => {
+      const selectedAtMs = toMillis(data?.timestamp);
+      return {
+        code: normalizeParticipantCode(data?.name),
+        pick: formatPadNumber(data?.number || numKey),
+        timestampMs: selectedAtMs || Date.now(),
+        selectedAtMs: selectedAtMs || null,
+      };
+    })
     .filter((p) => (
       p.code &&
       p.pick &&
@@ -216,6 +246,11 @@ export function buildRoundsFromFirebase(selections = {}, archives = [], drawResu
       roundIndex: rounds.length + 1,
       id: 'current-round',
       createdAtMs: Math.max(...currentPicks.map((p) => p.timestampMs), Date.now()),
+      openedAtMs: gateSettings.mode === 'auto' && toMillis(gateSettings.openAt) > 0
+        ? toMillis(gateSettings.openAt)
+        : sortedArchives.length > 0
+          ? toMillis(sortedArchives[sortedArchives.length - 1]?.createdAt)
+          : 0,
       isCurrent: true,
       picks: currentPicks,
     });
@@ -556,6 +591,14 @@ export function computeOracleProfile(empCode, rounds) {
     if (!match) return;
     const t = formatThaiTime(match.timestampMs);
     const result = classifyHit(match.pick, round.winning);
+    const selectedAtMs = toMillis(match.selectedAtMs);
+    const openedAtMs = toMillis(round.openedAtMs);
+    const elapsedSinceOpenMs = (
+      selectedAtMs > 0 &&
+      openedAtMs > 0 &&
+      selectedAtMs >= openedAtMs
+    ) ? selectedAtMs - openedAtMs : null;
+
     history.push({
       drawId: round.roundIndex,
       date: round.dateLabel,
@@ -567,6 +610,9 @@ export function computeOracleProfile(empCode, rounds) {
       winning: round.winning,
       result,
       isCurrent: round.isCurrent,
+      openedAtMs: openedAtMs || null,
+      selectedAtMs: selectedAtMs || null,
+      elapsedSinceOpenMs,
       reportYear: round.reportYear || getBangkokYear(round.createdAtMs),
     });
   });
@@ -621,6 +667,13 @@ export function computeOracleProfile(empCode, rounds) {
     Infinity
   );
   const fastestTimeLabel = formatAvgHourLabel(Number.isFinite(fastestHour) ? fastestHour : avgHour);
+  const elapsedSamples = history
+    .map((item) => item.elapsedSinceOpenMs)
+    .filter((value) => Number.isFinite(value) && value >= 0);
+  const fastestElapsedMs = elapsedSamples.length > 0 ? Math.min(...elapsedSamples) : null;
+  const fastestElapsedTimeLabel = fastestElapsedMs !== null
+    ? formatElapsedDurationLabel(fastestElapsedMs)
+    : 'ไม่มีข้อมูลเวลาเปิดลาน';
   const ritual = getRitualTimeHabit(avgHour);
 
   const freq = {};
@@ -712,6 +765,9 @@ export function computeOracleProfile(empCode, rounds) {
     avgTimeLabel,
     fastestHour,
     fastestTimeLabel,
+    fastestElapsedMs,
+    fastestElapsedTimeLabel,
+    fastestElapsedCount: elapsedSamples.length,
     ritual,
     signature,
     hasRepeats,
@@ -803,8 +859,8 @@ function selectTopAwardWinners(candidates, { compare, tieKey, metric }) {
   });
 }
 
-export function buildLeaderboardData(selections = {}, archives = [], drawResults = []) {
-  const rounds = buildRoundsFromFirebase(selections, archives, drawResults);
+export function buildLeaderboardData(selections = {}, archives = [], drawResults = [], gateSettings = {}) {
+  const rounds = buildRoundsFromFirebase(selections, archives, drawResults, gateSettings);
   const participants = listParticipantsWithHistory(rounds);
   const profiles = participants
     .map((p) => computeOracleProfile(p.code, rounds))
@@ -910,13 +966,13 @@ export function buildLeaderboardData(selections = {}, archives = [], drawResults
     metric: (p) => `เปลี่ยนเลข ${p.uniqueCount} แบบ (${p.uniqueRatio}% ของงวด)`,
   });
 
-  const topFastest = selectTopAwardWinners(scored.filter((p) => p.fastestAwardEligible), {
+  const topFastest = selectTopAwardWinners(scored.filter((p) => p.fastestAwardEligible && p.fastestElapsedMs !== null), {
     compare: (a, b) =>
       a.weightedAverageMinutes - b.weightedAverageMinutes ||
       b.totalRounds - a.totalRounds ||
       Math.round(a.avgHour * 60) - Math.round(b.avgHour * 60),
     tieKey: (p) => `${p.weightedAverageMinutes}:${p.totalRounds}:${Math.round(p.avgHour * 60)}:${Math.round(p.fastestHour * 60)}`,
-    metric: (p) => `เข้าร่วม ${p.totalRounds} งวด • เวลาเฉลี่ย ${p.weightedAverageTimeLabel} • เร็วที่สุด ${p.fastestTimeLabel}`,
+    metric: (p) => `เข้าร่วม ${p.totalRounds} งวด • เวลาเฉลี่ย ${p.weightedAverageTimeLabel} • เร็วที่สุดหลังเปิดลาน ${p.fastestElapsedTimeLabel}`,
   });
 
   const awards = [

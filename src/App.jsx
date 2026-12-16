@@ -2009,6 +2009,7 @@ function App() {
           selections={selections}
           archives={archives}
           drawResults={drawResults.length > 0 ? drawResults : publicDrawResults}
+          gateSettings={gateSettings}
           onBackToMain={() => switchView('main')}
           onOpenOracle={() => switchView('oracle')}
         />
