@@ -145,7 +145,30 @@ export function getRitualTimeHabit(avgHour) {
   return { key: 'evening', label: 'สายปาดโค้งสุดท้ายช่วงเย็น', range: '15:30 – 18:00 น.' };
 }
 
+const ORACLE_REPORT_YEAR = 2026;
+
+const getBangkokYear = (timestampMs) => {
+  if (!timestampMs) return null;
+  const year = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Bangkok',
+    year: 'numeric',
+  }).format(new Date(timestampMs));
+  return Number(year) || null;
+};
+
 export function buildRoundsFromFirebase(selections = {}, archives = [], drawResults = []) {
+  const officialDrawDatesByYear = new Map();
+  drawResults.forEach((result) => {
+    const drawDate = String(result?.drawDate || result?.id || '').slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(drawDate)) return;
+    const year = Number(drawDate.slice(0, 4));
+    if (!officialDrawDatesByYear.has(year)) officialDrawDatesByYear.set(year, new Set());
+    officialDrawDatesByYear.get(year).add(drawDate);
+  });
+  const officialDrawCountsByYear = Object.fromEntries(
+    [...officialDrawDatesByYear.entries()].map(([year, dates]) => [year, dates.size])
+  );
+
   const sortedArchives = [...archives].sort(
     (a, b) => toMillis(a.createdAt) - toMillis(b.createdAt)
   );
@@ -230,6 +253,8 @@ export function buildRoundsFromFirebase(selections = {}, archives = [], drawResu
       dateKind: round.isCurrent ? 'current' : matchedResult ? 'draw' : 'archive',
       winning: matchedResult ? String(matchedResult.twoDigit).padStart(2, '0') : null,
       drawResultStatus: round.isCurrent ? 'current' : matchedResult ? 'linked' : 'unlinked',
+      reportYear: getBangkokYear(round.createdAtMs),
+      officialDrawCountsByYear,
     };
   });
 }
@@ -470,8 +495,8 @@ function buildPersonalizedOracle(stats) {
   const forecastSections = [
     { key: 'work', icon: '✦', title: 'การงาน', omen: fortune.work[0], advice: fortune.work[1] },
     { key: 'finance', icon: '◈', title: 'การเงิน', omen: fortune.finance[0], advice: fortune.finance[1] },
-    { key: 'love', icon: '♡', title: 'ความรัก', omen: fortune.love[0], advice: fortune.love[1], cases: loveCases },
     { key: 'health', icon: '☾', title: 'สุขภาพและพลังใจ', omen: fortune.health[0], advice: fortune.health[1] },
+    { key: 'love', icon: '♡', title: 'ความรัก', omen: fortune.love[0], advice: fortune.love[1], cases: loveCases },
   ];
 
   const forecastOverview = `ปี 2570 ไพ่ “${archetype.thTitle}” ชวนให้คุณใช้จุดเด่นของตัวเองให้เต็มที่ จุดแข็งของคุณคือ ${behavior.strength} ส่วนคำเตือนสำคัญคือ ${behavior.caution} ปีนี้จะก้าวหน้าได้ดีเมื่อคุณใช้ความถนัดควบคู่กับการรู้จังหวะผ่อนหนักผ่อนเบา`;
@@ -519,6 +544,7 @@ export function computeOracleProfile(empCode, rounds) {
 
   const history = [];
   rounds.forEach((round) => {
+    if ((round.reportYear || getBangkokYear(round.createdAtMs)) !== ORACLE_REPORT_YEAR) return;
     const match = round.picks.find((p) => p.code === code);
     if (!match) return;
     const t = formatThaiTime(match.timestampMs);
@@ -534,33 +560,48 @@ export function computeOracleProfile(empCode, rounds) {
       winning: round.winning,
       result,
       isCurrent: round.isCurrent,
+      reportYear: round.reportYear || getBangkokYear(round.createdAtMs),
     });
   });
 
   if (history.length === 0) return null;
 
   const totalRounds = history.length;
-  // An open board should not count as a missed round for people who have
-  // not entered it yet. Count it in the denominator only for participants
-  // who have already made a selection in that active round.
-  const completedRounds = rounds.filter((round) => !round.isCurrent).length;
   const hasJoinedCurrentRound = history.some((item) => item.isCurrent);
+  const roundMetadata = rounds.find((round) => round.officialDrawCountsByYear);
+  const officialClosedRounds = Number(
+    roundMetadata?.officialDrawCountsByYear?.[ORACLE_REPORT_YEAR] || 0
+  );
+  // The results register is the source of truth for how many official draws
+  // took place in 2026. Archive count can be higher when an extra snapshot
+  // was saved during reset. Add the open round only after this participant joins.
+  const archiveRoundFallback = rounds.filter(
+    (round) => !round.isCurrent && (round.reportYear || getBangkokYear(round.createdAtMs)) === ORACLE_REPORT_YEAR
+  ).length;
+  const completedRounds = officialClosedRounds || archiveRoundFallback;
   const totalDrawsInYear = completedRounds + (hasJoinedCurrentRound ? 1 : 0);
   const participationPct = totalDrawsInYear > 0
     ? Math.min(100, Math.round((totalRounds / totalDrawsInYear) * 100))
     : 0;
 
   let maxStreak = 0;
-  let curStreak = 0;
-  let prevId = -1;
-  for (const h of history) {
-    if (h.drawId === prevId + 1) {
-      curStreak += 1;
-    } else {
-      curStreak = 1;
+  const joinedClosedRounds = history.filter((item) => !item.isCurrent).length;
+  if (officialClosedRounds > 0 && joinedClosedRounds === officialClosedRounds) {
+    // If the participant has one selection in every official draw date,
+    // a stray reset/archive snapshot must not split their genuine streak.
+    maxStreak = joinedClosedRounds + (hasJoinedCurrentRound ? 1 : 0);
+  } else {
+    let curStreak = 0;
+    let prevId = -1;
+    for (const h of history) {
+      if (h.drawId === prevId + 1) {
+        curStreak += 1;
+      } else {
+        curStreak = 1;
+      }
+      if (curStreak > maxStreak) maxStreak = curStreak;
+      prevId = h.drawId;
     }
-    if (curStreak > maxStreak) maxStreak = curStreak;
-    prevId = h.drawId;
   }
 
   const totalHours = history.reduce((sum, h) => sum + h.hour, 0);
