@@ -900,9 +900,9 @@ export function buildLeaderboardData(selections = {}, archives = [], drawResults
       id: 'clutch',
       icon: '🌙',
       title: 'คนไวสุด',
-      subtitle: `ใช้เวลาเฉลี่ยถ่วงน้ำหนักตามจำนวนงวดที่ร่วม • ต้องร่วมอย่างน้อย ${MIN_FASTEST_ROUNDS} งวด • ค่าเฉลี่ยรวม 3 งวดเป็นฐาน เพื่อไม่ให้ผู้เล่นน้อยครั้งได้เปรียบจากเวลาเพียงไม่กี่ครั้ง`,
+      subtitle: 'ให้ความสำคัญกับผู้ที่เข้าร่วมบ่อยและใช้เวลาเลือกเฉลี่ยเร็วที่สุด',
       winners: topFastest,
-      emptyNote: `ยังไม่มีผู้เข้าเกณฑ์ (ต้องร่วมอย่างน้อย ${MIN_FASTEST_ROUNDS} งวด)`,
+      emptyNote: 'ยังไม่มีผู้เข้าเกณฑ์',
     },
   ];
 
