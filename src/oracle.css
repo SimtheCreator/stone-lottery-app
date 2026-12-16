@@ -2693,3 +2693,52 @@
     font-size: 0.86rem;
   }
 }
+
+
+/* Show participation count and average / fastest entry times under fastest-award winners. */
+.lb-award-fastest-person {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 0;
+  flex: 1 1 100%;
+}
+
+.lb-award-fastest-person strong {
+  color: #fff6d6;
+  font-weight: 750;
+  line-height: 1.35;
+}
+
+.lb-award-fastest-person small,
+.lb-award-fastest-detail {
+  color: #aeeeff;
+  font-size: 0.68rem;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.lb-award-row.lb-award-rank-group:has(.lb-award-fastest-person) {
+  align-items: flex-start;
+}
+
+.lb-award-modal-person .lb-award-fastest-detail {
+  color: #aeeeff;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.lb-award-card:has(.lb-award-fastest-person) .lb-award-rank-names {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+@media (max-width: 560px) {
+  .lb-award-fastest-person small,
+  .lb-award-fastest-detail {
+    font-size: 0.66rem;
+  }
+}
