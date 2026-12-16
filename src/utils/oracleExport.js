@@ -1,3 +1,52 @@
+function wrapThaiText(ctx, text, maxWidth) {
+  const source = String(text || '').trim();
+  if (!source) return [];
+
+  const segments = typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function'
+    ? Array.from(new Intl.Segmenter('th', { granularity: 'word' }).segment(source), (item) => item.segment)
+    : Array.from(source);
+
+  const lines = [];
+  let line = '';
+
+  for (const segment of segments) {
+    const isSpace = /^\s+$/u.test(segment);
+    if (isSpace) {
+      if (line && !line.endsWith(' ')) line += ' ';
+      continue;
+    }
+
+    const candidate = line + segment;
+    if (line.trim() && ctx.measureText(candidate.trimEnd()).width > maxWidth) {
+      lines.push(line.trimEnd());
+      line = segment.trimStart();
+    } else {
+      line = candidate;
+    }
+
+    // A single exceptionally long token may exceed the line width.
+    // In that rare case, break it by grapheme (not arbitrary UTF-16 code units).
+    if (ctx.measureText(line).width > maxWidth) {
+      const graphemes = typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function'
+        ? Array.from(new Intl.Segmenter('th', { granularity: 'grapheme' }).segment(line), (item) => item.segment)
+        : Array.from(line);
+      let safeLine = '';
+      for (const grapheme of graphemes) {
+        if (safeLine && ctx.measureText(safeLine + grapheme).width > maxWidth) {
+          lines.push(safeLine);
+          safeLine = grapheme;
+        } else {
+          safeLine += grapheme;
+        }
+      }
+      line = safeLine;
+    }
+  }
+
+  if (line.trim()) lines.push(line.trimEnd());
+  return lines;
+}
+
 export function exportTarotPNG(profile, mode = 'story') {
   const width = 1080;
   const height = mode === 'story' ? 1920 : 1440;
@@ -160,24 +209,29 @@ export function exportTarotPNG(profile, mode = 'story') {
   );
 
   if (mode === 'story') {
-    ctx.fillStyle = '#f0ecfc';
-    ctx.font = '300 27px Sarabun, sans-serif';
-    const snippet = profile.forecastText;
-    const maxLineW = 860;
-    let line = '';
-    let y = footerY + 86;
-    for (const ch of snippet) {
-      const test = line + ch;
-      if (ctx.measureText(test).width > maxLineW) {
-        ctx.fillText(line, width / 2, y);
-        line = ch;
-        y += 46;
-        if (y > 1760) break;
-      } else {
-        line = test;
-      }
+    const snippet = profile.exportForecastText || profile.forecastOverview || '';
+    const maxLineW = 880;
+    const maxLines = 6;
+    let fontSize = 26;
+    let lineHeight = 40;
+    let lines = [];
+
+    // Reduce type size slightly on unusually long names or copy, rather than
+    // truncating the final word/sentence at the bottom of the card.
+    while (fontSize >= 18) {
+      ctx.font = `400 ${fontSize}px Sarabun, sans-serif`;
+      lines = wrapThaiText(ctx, snippet, maxLineW);
+      if (lines.length <= maxLines) break;
+      fontSize -= 1;
+      lineHeight = Math.max(32, fontSize + 13);
     }
-    if (line && y <= 1760) ctx.fillText(line, width / 2, y);
+
+    ctx.fillStyle = '#f0ecfc';
+    ctx.textAlign = 'center';
+    const firstBaseline = footerY + 82;
+    lines.forEach((wrappedLine, index) => {
+      ctx.fillText(wrappedLine, width / 2, firstBaseline + index * lineHeight, maxLineW);
+    });
   }
 
   // Footer watermark
