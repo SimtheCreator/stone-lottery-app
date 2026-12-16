@@ -287,3 +287,14 @@
 - ไม่เพิ่มฟิลด์สถานะความสัมพันธ์ในฐานข้อมูล และไม่เปลี่ยนสูตรคะแนนอันดับทั่วไป
 - รวมเข้า `main` ผ่าน PR #15 (`Weight fastest award by participation and split love readings by relationship stage`) ด้วย squash commit `6b6e33a1c6f812c4184e644c752fea058c955df2`
 - Vercel Preview ของ PR #15 รายงาน Ready ก่อน merge; กำลังตรวจ Production deployment หลัง merge
+
+
+## Milestone: Thai-Safe Oracle Text & Remove Repeated Notes (PR in progress)
+
+- ลบข้อความกำกับซ้ำ ๆ ว่าเป็นการอ่านเพื่อความบันเทิง/ไม่รับประกันผล ออกจากหน้า Oracle และภาพการ์ด ตามที่ผู้ใช้แจ้ง
+- ย่อชื่อช่องเลขเสริมเป็น `เลขเสริมชะตาปี 2570` โดยยังคงเลขไว้
+- เพิ่ม `exportForecastText` เป็นสรุปคำพยากรณ์สั้น ๆ ที่จบประโยคสมบูรณ์สำหรับภาพ Story PNG แทนการนำคำทำนายยาวทุกด้านมาใส่แล้วถูกตัดปลาย
+- เปลี่ยนการตัดบรรทัดบน Canvas จากแยกทีละอักขระเป็น `Intl.Segmenter('th', { granularity: 'word' })` เพื่อรักษาคำภาษาไทย; หาก token ยาวเกินจริงค่อย fallback ไปตัดตาม grapheme
+- ปรับขนาดตัวอักษรลงได้ตามความยาวข้อความ แทนการหยุดวาดเมื่อถึงขอบเขตและทำให้ประโยคขาดตอน
+- เพิ่ม CSS ให้ข้อความคำทำนายใช้การตัดบรรทัดแบบปกติของภาษาไทย ไม่บังคับตัดกลางคำ และรองรับหน้าจอแคบ
+- อยู่บน branch `fix/oracle-thai-text-wrapping`; รอ Vercel Preview ก่อน merge
