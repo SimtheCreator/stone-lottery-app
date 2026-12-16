@@ -2401,3 +2401,57 @@
     grid-template-columns: 1fr;
   }
 }
+
+
+/* Leaderboard cards prioritize participation and verified prize-match counts. */
+.lb-podium-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.lb-podium-stat {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 8px 5px;
+  border: 1px solid rgba(255, 212, 117, 0.14);
+  border-radius: 9px;
+  background: rgba(19, 10, 58, 0.42);
+}
+
+.lb-podium-stat strong {
+  color: #fff6d6;
+  font-size: 1.08rem;
+  line-height: 1.1;
+  font-weight: 800;
+}
+
+.lb-podium-stat span {
+  color: #c5bce6;
+  font-size: 0.68rem;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.lb-podium-stat-pending {
+  grid-column: span 2;
+}
+
+.lb-table-scroll .oracle-table th {
+  white-space: nowrap;
+}
+
+.lb-table-scroll .oracle-table td {
+  vertical-align: middle;
+}
+
+@media (max-width: 700px) {
+  .lb-podium-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
