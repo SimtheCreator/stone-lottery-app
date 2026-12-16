@@ -358,7 +358,7 @@
 - Vercel Preview ของ PR #21 รายงาน Ready ก่อน merge; กำลังตรวจ Production deployment
 
 
-## Milestone: Fastest Award as Elapsed Time After the Lobby Opens (PR in progress)
+## Milestone: Fastest Award as Elapsed Time After the Lobby Opens
 
 - เปลี่ยนเฉพาะค่าที่แสดงในช่อง `เร็วที่สุด` จากเวลาในนาฬิกา (เช่น 06:22 น.) เป็นระยะเวลาที่ผ่านไปนับจากเปิดลาน (เช่น 6 นาที 22 วินาที)
 - คำนวณจาก `เวลาที่เลือกเลขจริง - เวลาเปิดลานของงวดนั้น`; คง `เวลาเฉลี่ย` เป็นเวลาในนาฬิกา เช่น 09:49 น. ตามที่ต้องการให้ทราบว่าโดยเฉลี่ยผู้เล่นเข้ามาเลือกช่วงกี่โมง
@@ -368,4 +368,5 @@
 - งวดที่ไม่มีเวลาเปิดลานหรือเวลาเลือกที่เชื่อถือได้จะไม่นำมาคำนวณค่าเร็วที่สุด; ผู้ที่ไม่มีตัวอย่างเวลาเลยจะไม่ถูกนำเข้ารางวัลคนไวสุด
 - แสดงใน Leaderboard เป็น `เร็วที่สุดหลังเปิดลาน X นาที Y วินาที` หรือเป็นวินาทีเมื่อใช้เวลาไม่ถึง 1 นาที
 - ไม่เปลี่ยนค่าเฉลี่ยเวลาในนาฬิกา สูตร weighted average, เกณฑ์จำนวนงวด, การเรียงอันดับ หรือ tie-break
-- อยู่บน branch `feat/fastest-elapsed-after-lobby-open`; รอ Vercel Preview ก่อน merge
+- รวมเข้า `main` ผ่าน PR #22 (`Show fastest selection as elapsed time after the lobby opens`) ด้วย squash commit `b88b552e346826040c95a36feea8365eebd02068`
+- Vercel Preview ของ PR #22 รายงาน Ready ก่อน merge; กำลังตรวจ Production deployment หลัง merge
