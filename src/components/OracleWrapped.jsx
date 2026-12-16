@@ -1022,13 +1022,9 @@ export default function OracleWrapped({
                     )}
                   </div>
                   <div className="oracle-fortune-lucky">
-                    <span>เลขเสริมชะตาเชิงสัญลักษณ์</span>
+                    <span>เลขเสริมชะตาปี 2570</span>
                     <strong>{profile.luckyNumber2570}</strong>
-                    <small>ใช้เป็นเลขประจำใจเพื่อความบันเทิง ไม่ใช่การรับประกันผลรางวัล</small>
                   </div>
-                  <p className="oracle-fortune-disclaimer">
-                    คำพยากรณ์นี้เป็นการอ่านเชิงโหราศาสตร์เพื่อความบันเทิง โดยตีความจากรูปแบบการเลือกเลข ไม่ใช่การยืนยันอนาคตหรือการวินิจฉัยสุขภาพ
-                  </p>
                 </section>
 
                 <div className="oracle-export-box">
