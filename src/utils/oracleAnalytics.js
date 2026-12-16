@@ -851,7 +851,7 @@ export function buildLeaderboardData(selections = {}, archives = [], drawResults
       a.weightedAverageMinutes - b.weightedAverageMinutes ||
       b.totalRounds - a.totalRounds ||
       Math.round(a.avgHour * 60) - Math.round(b.avgHour * 60),
-    tieKey: (p) => `${p.weightedAverageMinutes}:${p.totalRounds}`,
+    tieKey: (p) => `${p.weightedAverageMinutes}:${p.totalRounds}:${Math.round(p.avgHour * 60)}:${Math.round(p.fastestHour * 60)}`,
     metric: (p) => `ร่วม ${p.totalRounds} งวด • เฉลี่ยถ่วงน้ำหนัก ${p.weightedAverageTimeLabel} • เร็วที่สุด ${p.fastestTimeLabel}`,
   });
 
@@ -902,7 +902,7 @@ export function buildLeaderboardData(selections = {}, archives = [], drawResults
       title: 'คนไวสุด',
       subtitle: `ใช้เวลาเฉลี่ยถ่วงน้ำหนักตามจำนวนงวดที่ร่วม • ต้องร่วมอย่างน้อย ${MIN_FASTEST_ROUNDS} งวด • ค่าเฉลี่ยรวม 3 งวดเป็นฐาน เพื่อไม่ให้ผู้เล่นน้อยครั้งได้เปรียบจากเวลาเพียงไม่กี่ครั้ง`,
       winners: topFastest,
-      emptyNote: 'ยังไม่มีข้อมูล',
+      emptyNote: `ยังไม่มีผู้เข้าเกณฑ์ (ต้องร่วมอย่างน้อย ${MIN_FASTEST_ROUNDS} งวด)`,
     },
   ];
 
