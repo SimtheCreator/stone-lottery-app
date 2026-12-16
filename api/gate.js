@@ -54,6 +54,7 @@ const normalizeGate = (data = {}) => ({
   mode: VALID_MODES.has(data.mode) ? data.mode : 'force-open',
   openAt: timestampToIso(data.openAt),
   closeAt: timestampToIso(data.closeAt),
+  openedAt: timestampToIso(data.openedAt),
   updatedAt: timestampToIso(data.updatedAt),
 });
 
@@ -95,12 +96,57 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'Invalid gate mode' });
     }
 
+    const currentSnapshot = await gateRef.get();
+    const currentSettings = currentSnapshot.exists ? currentSnapshot.data() : {};
+    const nowMs = Date.now();
+    const currentOpenAtMs = currentSettings.openAt?.toMillis?.()
+      || (currentSettings.openAt ? new Date(currentSettings.openAt).getTime() : 0);
+    const currentCloseAtMs = currentSettings.closeAt?.toMillis?.()
+      || (currentSettings.closeAt ? new Date(currentSettings.closeAt).getTime() : 0);
+    const currentSessionIsOpen = currentSettings.mode === 'force-open'
+      || (
+        currentSettings.mode === 'auto'
+        && currentOpenAtMs > 0
+        && currentOpenAtMs <= nowMs
+        && (!currentCloseAtMs || currentCloseAtMs > nowMs)
+      );
+
+    let openedAt = null;
+    if (body.mode === 'auto') {
+      // For a scheduled opening, the configured openAt is the round start.
+      openedAt = toFirestoreTimestamp(body.openAt);
+    } else if (body.mode === 'force-open') {
+      // A manual opening starts now; repeated saves while already open keep
+      // the original opening time.
+      openedAt = currentSessionIsOpen
+        ? (currentSettings.openedAt || currentSettings.openAt || admin.firestore.Timestamp.now())
+        : admin.firestore.Timestamp.now();
+    } else if (body.mode === 'force-closed') {
+      // Keep the previous start time so the round can still be archived
+      // after the gate has been closed.
+      const previousStart = currentSettings.openedAt
+        || (
+          currentSettings.mode === 'auto' && currentOpenAtMs > 0 && currentOpenAtMs <= nowMs
+            ? currentSettings.openAt
+            : null
+        )
+        || (
+          currentSettings.mode === 'force-open'
+            ? currentSettings.updatedAt
+            : null
+        );
+      const previousStartMs = previousStart?.toMillis?.()
+        || (previousStart ? new Date(previousStart).getTime() : 0);
+      openedAt = previousStartMs > 0 && previousStartMs <= nowMs ? previousStart : null;
+    }
+
     let nextSettings;
     try {
       nextSettings = {
         mode: body.mode,
         openAt: toFirestoreTimestamp(body.openAt),
         closeAt: toFirestoreTimestamp(body.closeAt),
+        openedAt,
         updatedAt: admin.firestore.FieldValue.serverTimestamp(),
       };
     } catch (error) {
