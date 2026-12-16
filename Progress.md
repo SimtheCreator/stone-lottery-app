@@ -336,3 +336,13 @@
 - ไม่เปลี่ยนเนื้อหาคำทำนาย สูตรคำนวณ สถิติ หรือข้อมูล Firestore
 - รวมเข้า `main` ผ่าน PR #20 (`Add paragraph rhythm and prevent Thai heading breaks in Oracle`) ด้วย squash commit `4c19b0e938629207adea6df9afc7f25c46f35116`
 - Vercel Preview ของ PR #20 รายงาน Ready ก่อน merge; กำลังตรวจ Production deployment หลัง merge
+
+
+## Milestone: Show Participation Count and Average Time on Fastest Award (PR in progress)
+
+- แก้การ์ด Leaderboard หมวด `คนไวสุด` ที่เดิมคำนวณ `winner.metric` แล้ว แต่ไม่ได้แสดงผลใต้ชื่อผู้ได้รับรางวัล
+- แสดงข้อมูลใน 3 อันดับแรกใต้ชื่อเล่น: `เข้าร่วม X งวด • เวลาเฉลี่ย HH:MM น. • เร็วที่สุด HH:MM น.`
+- เพิ่มข้อมูลชุดเดียวกันในหน้าพงศาวดารรายชื่อทั้งหมดของหมวดคนไวสุด
+- เปลี่ยนคำว่า `เฉลี่ยถ่วงน้ำหนัก` เป็น `เวลาเฉลี่ย` สำหรับข้อความที่ผู้ใช้เห็น เพื่อให้อ่านเข้าใจง่าย; สูตร weighted average, เกณฑ์ขั้นต่ำ, tie-break และการคัดผู้ได้รับรางวัลคงเดิม
+- รางวัลหมวดอื่นไม่เปลี่ยนการแสดงผล
+- อยู่บน branch `feat/show-fastest-award-time-details`; รอ Vercel Preview ก่อน merge

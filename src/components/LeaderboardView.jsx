@@ -113,9 +113,18 @@ export default function LeaderboardView({
                 <span className="lb-award-rank lb-award-medal">{formatAwardRank(group.rank)}</span>
                 <div className="lb-award-rank-names">
                   {group.winners.map((winner) => (
-                    <span key={winner.code} title={winner.code}>
-                      {getParticipantNickname(winner.code) || winner.code}
-                    </span>
+                    award.id === 'clutch' ? (
+                      <div className="lb-award-fastest-person" key={winner.code}>
+                        <strong title={winner.code}>
+                          {getParticipantNickname(winner.code) || winner.code}
+                        </strong>
+                        <small>{winner.metric}</small>
+                      </div>
+                    ) : (
+                      <span key={winner.code} title={winner.code}>
+                        {getParticipantNickname(winner.code) || winner.code}
+                      </span>
+                    )
                   ))}
                 </div>
               </div>
@@ -392,6 +401,9 @@ export default function LeaderboardView({
                       <div className="lb-award-modal-person" key={winner.code}>
                         <strong>{getParticipantNickname(winner.code) || winner.code}</strong>
                         <small>รหัส {winner.code}</small>
+                        {activeAward.id === 'clutch' && (
+                          <small className="lb-award-fastest-detail">{winner.metric}</small>
+                        )}
                       </div>
                     ))}
                   </div>
