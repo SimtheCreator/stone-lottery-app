@@ -1,47 +1,75 @@
 import { EXCLUDED_PARTICIPANT_SET, normalizeParticipantCode } from '../participantRoster';
 
 export const TAROT_ARCHETYPES = {
-  sovereign: {
+  beginner: {
     roman: 'I',
-    enTitle: 'THE SOVEREIGN STONE',
-    thTitle: 'ผู้พิทักษ์เลขศิลา',
-    element: 'ธาตุดิน • ศิลามั่นคง',
+    enTitle: 'THE FIRST INSCRIPTION',
+    thTitle: 'ผู้เริ่มจารึก',
+    element: 'ธาตุดิน • จุดเริ่มต้น',
     symbol: 'stone',
   },
-  seeker: {
+  keeper: {
     roman: 'II',
-    enTitle: 'THE STARLIGHT SEEKER',
-    thTitle: 'นักพเนจรแห่งดวงดาว',
-    element: 'ธาตุลม • อิสระไร้กรอบ',
-    symbol: 'compass',
+    enTitle: 'THE NUMBER KEEPER',
+    thTitle: 'ผู้พิทักษ์เลขประจำใจ',
+    element: 'ธาตุดิน • ความมั่นคง',
+    symbol: 'stone',
   },
-  timekeeper: {
+  double: {
     roman: 'III',
-    enTitle: 'THE TIMEKEEPER',
-    thTitle: 'ผู้คุมจังหวะกาลเวลา',
-    element: 'ธาตุทอง • วินัยแห่งจักรวาล',
-    symbol: 'hourglass',
-  },
-  striker: {
-    roman: 'IV',
-    enTitle: 'THE CELESTIAL STRIKER',
-    thTitle: 'ผู้ต้องมนต์แห่งโชคชะตา',
-    element: 'ธาตุไฟ • ประกายดารา',
-    symbol: 'sunburst',
-  },
-  mirror: {
-    roman: 'V',
-    enTitle: 'THE TWIN MIRROR',
-    thTitle: 'ผู้หยั่งรู้เลขคู่ขนาน',
-    element: 'ธาตุน้ำ • กระจกสะท้อนชะตา',
+    enTitle: 'THE DOUBLE SEER',
+    thTitle: 'นักสะสมเลขเบิ้ล',
+    element: 'ธาตุน้ำ • พลังแห่งรูปแบบ',
     symbol: 'mirror',
   },
-  alchemist: {
+  explorer: {
+    roman: 'IV',
+    enTitle: 'THE NUMBER EXPLORER',
+    thTitle: 'นักเดินทางเลขใหม่',
+    element: 'ธาตุลม • การเปิดรับ',
+    symbol: 'compass',
+  },
+  even: {
+    roman: 'V',
+    enTitle: 'THE EVEN CHARM',
+    thTitle: 'ผู้พิทักษ์เลขคู่',
+    element: 'ธาตุทอง • ความเป็นระบบ',
+    symbol: 'hourglass',
+  },
+  odd: {
     roman: 'VI',
-    enTitle: 'THE TWILIGHT ALCHEMIST',
-    thTitle: 'นักแปรธาตุโค้งสุดท้าย',
-    element: 'ธาตุแสงสนธยา • พลังปาดโค้ง',
+    enTitle: 'THE ODD STAR',
+    thTitle: 'ผู้ตามรอยเลขคี่',
+    element: 'ธาตุไฟ • ความกล้าแตกต่าง',
+    symbol: 'sunburst',
+  },
+  high: {
+    roman: 'VII',
+    enTitle: 'THE HIGH NUMBER HUNTER',
+    thTitle: 'นักตามหาเลขปลายสูง',
+    element: 'ธาตุไฟ • พลังมุ่งไปข้างหน้า',
+    symbol: 'sunburst',
+  },
+  low: {
+    roman: 'VIII',
+    enTitle: 'THE LOW NUMBER KEEPER',
+    thTitle: 'ผู้ผูกพันเลขต้น',
+    element: 'ธาตุน้ำ • รากฐาน',
     symbol: 'moon',
+  },
+  balanced: {
+    roman: 'IX',
+    enTitle: 'THE BALANCED ORACLE',
+    thTitle: 'ผู้ถ่วงดุลตัวเลข',
+    element: 'ธาตุทอง • ความสมดุล',
+    symbol: 'mirror',
+  },
+  varied: {
+    roman: 'X',
+    enTitle: 'THE MANY PATHS',
+    thTitle: 'นักเลือกหลายจังหวะ',
+    element: 'ธาตุลม • ความยืดหยุ่น',
+    symbol: 'compass',
   },
 };
 
@@ -192,22 +220,29 @@ export function buildRoundsFromFirebase(selections = {}, archives = [], drawResu
 }
 
 function determineArchetypeKey(stats) {
-  if (stats.exactCount >= 1 || (stats.nearCount >= 2 && stats.dna.luck >= 55)) {
-    return 'striker';
-  }
-  if (stats.hasRepeats && stats.signature.count >= 2 && stats.dna.loyalty >= 52) {
-    return 'sovereign';
-  }
-  if (stats.doublesCount >= 2 || stats.swappedCount >= 1) {
-    return 'mirror';
-  }
-  if (stats.avgHour >= 15.0) {
-    return 'alchemist';
-  }
-  if (stats.participationPct >= 60) {
-    return 'timekeeper';
-  }
-  return 'seeker';
+  const total = Math.max(0, stats.totalRounds || 0);
+  if (total < 4) return 'beginner';
+
+  const repeatedShare = total ? stats.signature.count / total : 0;
+  const doubleShare = total ? stats.doublesCount / total : 0;
+  const highShare = total ? stats.highCount / total : 0;
+  const lowShare = total ? stats.lowCount / total : 0;
+
+  // The Oracle alias is based only on the participant's actual number choices.
+  // Prize hits, average selection time and participation rate do not decide it.
+  if (stats.signature.count >= 3 && repeatedShare >= 0.25) return 'keeper';
+  if (stats.doublesCount >= 2 && doubleShare >= 0.15) return 'double';
+  if (stats.uniqueRatio >= 85) return 'explorer';
+  if (stats.evenPct >= 70) return 'even';
+  if (stats.oddPct >= 70) return 'odd';
+  if (highShare >= 0.70) return 'high';
+  if (lowShare >= 0.70) return 'low';
+
+  const parityBalanced = stats.evenPct >= 40 && stats.evenPct <= 60;
+  const rangeBalanced = highShare >= 0.40 && highShare <= 0.60;
+  if (parityBalanced && rangeBalanced) return 'balanced';
+
+  return 'varied';
 }
 
 function hashCodeStr(str) {
@@ -218,135 +253,186 @@ function hashCodeStr(str) {
   return h;
 }
 
+function getBehaviorInterpretation(stats) {
+  const interpretations = {
+    beginner: {
+      tagline: 'กำลังค้นหาสไตล์ตัวเลขของตัวเอง',
+      personality: 'คุณเพิ่งเริ่มทดลองเลือกตัวเลข จึงยังไม่มีรูปแบบเด่นพอให้ฟันธง โหราจารย์มองว่านี่คือช่วงเปิดประตูให้ตัวเองได้ลองหลายทางโดยไม่ต้องรีบจำกัดกรอบ',
+      strength: 'เปิดใจเรียนรู้และพร้อมลองสิ่งใหม่',
+      caution: 'อย่าเพิ่งตัดสินตัวเองจากประสบการณ์เพียงไม่กี่ครั้ง',
+      group: 'explore',
+    },
+    keeper: {
+      tagline: 'มักกลับไปหาเลขที่คุ้นเคย',
+      personality: 'คุณมีเลขที่เลือกซ้ำกลับมาอยู่บ่อยครั้ง ลายเซ็นนี้สะท้อนคนที่เมื่อเชื่อมั่นในสิ่งใดแล้วมักให้โอกาสสิ่งนั้นต่อเนื่อง ไม่เปลี่ยนใจเพียงเพราะกระแสชั่วคราว',
+      strength: 'หนักแน่น อดทน และต่อยอดสิ่งที่เลือกไว้ได้ดี',
+      caution: 'ระวังยึดติดกับทางเดิมจนมองข้ามโอกาสใหม่',
+      group: 'steady',
+    },
+    double: {
+      tagline: 'ชอบเลขเบิ้ลและรูปแบบที่สะดุดตา',
+      personality: 'คุณมักสะดุดใจกับตัวเลขที่มีรูปแบบชัด โดยเฉพาะเลขเบิ้ล ลายเซ็นนี้ชวนให้นึกถึงคนช่างสังเกต มองเห็นรายละเอียดและจดจำสิ่งที่มีเอกลักษณ์ได้ดี',
+      strength: 'ใส่ใจรายละเอียดและมองเห็นรูปแบบที่คนอื่นอาจมองข้าม',
+      caution: 'อย่าปล่อยให้ความคุ้นตากลายเป็นเหตุผลเดียวในการตัดสินใจ',
+      group: 'pattern',
+    },
+    explorer: {
+      tagline: 'ชอบลองเลขใหม่ ไม่ค่อยเลือกซ้ำ',
+      personality: 'คุณเปิดทางเลือกใหม่อยู่เสมอและแทบไม่ย้อนกลับไปใช้เลขเดิม ลายเซ็นนี้สะท้อนคนรักอิสระ ชอบทดลอง และไม่กลัวการเปลี่ยนแปลง',
+      strength: 'ยืดหยุ่น กล้าลอง และปรับตัวกับสถานการณ์ใหม่ได้',
+      caution: 'ระวังเปลี่ยนทิศทางเร็วเกินไปก่อนเห็นผลของสิ่งที่เริ่มไว้',
+      group: 'explore',
+    },
+    even: {
+      tagline: 'เทใจให้เลขคู่เป็นพิเศษ',
+      personality: 'ตัวเลขคู่ปรากฏในตัวเลือกของคุณมากกว่าอย่างชัดเจน ในภาษาโหราศาสตร์ นี่คือพลังของคนที่ชอบความเป็นระเบียบ คิดเป็นขั้นตอน และมองหาความแน่นอนก่อนลงมือ',
+      strength: 'รอบคอบ มีแบบแผน และจัดลำดับความสำคัญได้ดี',
+      caution: 'อย่ารอให้ทุกอย่างพร้อมสมบูรณ์แบบจนพลาดจังหวะดี',
+      group: 'focus',
+    },
+    odd: {
+      tagline: 'เทใจให้เลขคี่เป็นพิเศษ',
+      personality: 'คุณมักเลือกเลขคี่มากกว่าเลขคู่ ลายเซ็นนี้สะท้อนความเป็นตัวของตัวเอง ชอบตัดสินใจด้วยมุมมองเฉพาะ และไม่จำเป็นต้องเดินตามคนส่วนใหญ่',
+      strength: 'มีจุดยืน กล้าคิดต่าง และกล้าตัดสินใจ',
+      caution: 'เปิดใจรับมุมมองอื่นบ้าง จะช่วยให้เห็นทางเลือกที่กว้างขึ้น',
+      group: 'focus',
+    },
+    high: {
+      tagline: 'ชอบเลือกเลขช่วง 50–99',
+      personality: 'คุณมักมองไปที่เลขช่วง 50–99 มากกว่าเลขช่วงต้น ลายเซ็นนี้สะท้อนคนที่ชอบมองภาพใหญ่ ตั้งเป้าหมายสูง และสนใจความท้าทาย',
+      strength: 'มีแรงผลักดัน กล้าตั้งเป้าหมาย และมองหาโอกาส',
+      caution: 'แบ่งเป้าหมายใหญ่ให้เป็นก้าวเล็ก ๆ เพื่อไม่กดดันตัวเองเกินไป',
+      group: 'focus',
+    },
+    low: {
+      tagline: 'ชอบเลือกเลขช่วง 00–49',
+      personality: 'คุณมักเลือกเลขช่วง 00–49 มากกว่าเลขปลาย ลายเซ็นนี้สะท้อนคนที่ให้ความสำคัญกับพื้นฐาน ชอบเริ่มจากสิ่งที่จับต้องได้ และค่อย ๆ สร้างความมั่นใจ',
+      strength: 'รอบคอบ มองพื้นฐาน และค่อยเป็นค่อยไป',
+      caution: 'อย่าประเมินโอกาสของตัวเองต่ำเกินไป กล้าขยับไปลองสิ่งที่ท้าทายขึ้นบ้าง',
+      group: 'focus',
+    },
+    balanced: {
+      tagline: 'เลือกเลขอย่างสมดุลหลายรูปแบบ',
+      personality: 'คุณกระจายตัวเลือกทั้งเลขคู่–คี่และเลขช่วงต้น–ปลายได้ค่อนข้างสมดุล ลายเซ็นนี้สะท้อนคนที่มองหลายด้าน ไม่ยึดติดกับทางใดทางหนึ่งง่าย ๆ',
+      strength: 'ประนีประนอม มองภาพรอบด้าน และรักษาสมดุลได้ดี',
+      caution: 'เมื่อถึงเวลาตัดสินใจ อย่าชั่งน้ำหนักนานจนเสียจังหวะ',
+      group: 'balance',
+    },
+    varied: {
+      tagline: 'เลือกหลายจังหวะตามความรู้สึกในแต่ละรอบ',
+      personality: 'รูปแบบการเลือกของคุณไม่ได้เอนเอียงไปทางใดทางหนึ่งชัดเจน ลายเซ็นนี้สะท้อนคนที่ปรับเปลี่ยนตามสถานการณ์ มีความยืดหยุ่น และไม่ชอบถูกจำกัดด้วยสูตรตายตัว',
+      strength: 'ปรับตัวเก่ง มองทางเลือกได้หลากหลาย',
+      caution: 'เมื่อมีเป้าหมายสำคัญ ควรเลือกแนวทางหลักให้ชัดแล้วเดินต่อให้สุด',
+      group: 'balance',
+    },
+  };
+  return interpretations[stats.archetypeKey] || interpretations.varied;
+}
+
 function buildPersonalizedOracle(stats) {
   const {
-    emp,
     history,
     totalRounds,
-    totalDrawsInYear,
-    participationPct,
     avgTimeLabel,
     ritual,
     signature,
-    hasRepeats,
-    uniqueCount,
     evenPct,
     oddPct,
-    doublesCount,
-    doublesList,
-    lowCount,
     highCount,
+    lowCount,
     favoriteLastDigit,
-    favoriteLastDigitCount,
     hasDrawResults,
     exactCount,
     nearCount,
     swappedCount,
     oneDigitCount,
+    archetype,
   } = stats;
 
-  const fullTrail = history.map((item) => item.pick);
-  const historyFingerprint = fullTrail.join('-');
+  const behavior = getBehaviorInterpretation(stats);
   const closeCount = nearCount + swappedCount + oneDigitCount;
   const matchedCount = exactCount + closeCount;
-  const rangeName = highCount > lowCount ? 'เลข 50–99' : lowCount > highCount ? 'เลข 00–49' : 'สองช่วงสมดุลกัน';
-  const numberSignature = hasRepeats
-    ? `เลข ${signature.num} ปรากฏซ้ำ ${signature.count} จาก ${totalRounds} งวด`
-    : `เปลี่ยนเลขไม่ซ้ำ ${uniqueCount} จาก ${totalRounds} งวด`;
-  const paritySignature = evenPct >= 60
-    ? `เลขคู่เด่นกว่า (${evenPct}%)`
-    : oddPct >= 60
-      ? `เลขคี่เด่นกว่า (${oddPct}%)`
-      : `เลขคู่–คี่สมดุล (${evenPct}% / ${oddPct}%)`;
-  const rangeObservation = highCount === lowCount
-    ? `เลือกเลขสองช่วงเท่ากัน (${lowCount} ต่อ ${highCount} งวด)`
-    : `เลือกช่วง ${rangeName} มากกว่า (${Math.max(lowCount, highCount)} จาก ${totalRounds} งวด)`;
-  const specialObservation = doublesCount > 0
-    ? `พบเลขเบิ้ล ${doublesCount} ครั้ง (${doublesList.slice(0, 3).join(', ')})`
-    : `เลขหลักหน่วยที่ปรากฏบ่อยสุดคือ ${favoriteLastDigit} (${favoriteLastDigitCount} ครั้ง)`;
-  const resultObservation = hasDrawResults
-    ? `ผลที่ตรวจสอบจาก Archive ที่ผูกแล้ว: ตรงเป๊ะ ${exactCount} • เฉียด ${nearCount} • สลับหลัก ${swappedCount} • ถูก 1 หลัก ${oneDigitCount}`
-    : 'ยังไม่มีผลรางวัลที่ยืนยันการผูกกับ Archive จึงยังไม่ใช้สถิติการถูกรางวัลในการอ่านดวง';
+  const parityReading = evenPct >= 70
+    ? 'เลขคู่โดดเด่น'
+    : oddPct >= 70
+      ? 'เลขคี่โดดเด่น'
+      : 'เลขคู่และเลขคี่ค่อนข้างสมดุล';
+  const rangeReading = highCount / Math.max(1, totalRounds) >= 0.70
+    ? 'คุณมักเลือกเลขช่วง 50–99'
+    : lowCount / Math.max(1, totalRounds) >= 0.70
+      ? 'คุณมักเลือกเลขช่วง 00–49'
+      : 'คุณกระจายการเลือกทั้งเลขช่วงต้นและช่วงปลาย';
+  const repeatReading = signature.count >= 2
+    ? `เลขที่คุณหยิบกลับมาเลือกบ่อยคือ ${signature.num}`
+    : 'คุณไม่ค่อยย้อนกลับไปเลือกเลขเดิม';
+  const resultReading = hasDrawResults
+    ? `ด้านผลตัวเลขที่ผ่านมา คุณมีผลตรงเป๊ะ ${exactCount} ครั้ง เฉียด ${nearCount} ครั้ง สลับหลัก ${swappedCount} ครั้ง และถูก 1 หลัก ${oneDigitCount} ครั้ง`
+    : '';
 
   const prophecyText = [
-    `โหราจารย์เปิดผังจากตัวเลขที่คุณเลือก ${totalRounds} จาก ${totalDrawsInYear} งวด (${participationPct}% ของงวดในบันทึกปี 2026)`,
-    `ลายเซ็นตัวเลขของคุณคือ ${numberSignature}`,
-    `ธาตุของตัวเลขเอนมาทาง ${paritySignature} และ${rangeObservation}`,
-    specialObservation,
-    `จังหวะที่คุณเข้ามาเลือกเลขเฉลี่ยคือ ${avgTimeLabel} ในช่วง ${ritual.label}`,
-    resultObservation,
-  ].join(' • ');
+    `ฉายาของคุณคือ “${archetype.thTitle}”`,
+    behavior.personality,
+    `จุดเด่นของคุณคือ ${behavior.strength} แต่สิ่งที่ควรระวังคือ ${behavior.caution}`,
+    `${repeatReading} ${parityReading} และ${rangeReading}`,
+    `คุณมักเข้ามาเลือกเลขในช่วง ${ritual.range} โดยมีเวลาเฉลี่ย ${avgTimeLabel}`,
+    resultReading,
+  ].filter(Boolean).join(' ');
 
-  // Symbolic lucky number derived from the participant's own number trail.
-  const seed = hashCodeStr(`${emp.id}-${historyFingerprint}`);
-  const tensFromPattern = highCount >= lowCount
-    ? String(5 + (seed % 5))
-    : String(seed % 5);
+  const historyFingerprint = history.map((item) => item.pick).join('-');
+  const luckySeed = hashCodeStr(`${stats.emp.id}-${historyFingerprint}`);
+  const highRatio = highCount / Math.max(1, totalRounds);
+  const tensFromPattern = highRatio >= 0.5
+    ? String(5 + (luckySeed % 5))
+    : String(luckySeed % 5);
   const luckyNumber2570 = `${tensFromPattern}${favoriteLastDigit}`;
 
-  const overallTone = hasRepeats
-    ? `ลายเซ็นเลข ${signature.num} ที่ย้อนกลับมา ${signature.count} ครั้งเป็นสัญลักษณ์ของพลังแห่งความมั่นคง ปี 2570 เหมาะกับการต่อยอดสิ่งที่เริ่มไว้แล้ว เลือกเป้าหมายสำคัญให้ชัด แล้วค่อย ๆ ทำให้สำเร็จทีละเรื่อง`
-    : `การเปลี่ยนเลขไม่ซ้ำ ${uniqueCount} จาก ${totalRounds} งวดสะท้อนภาพของนักสำรวจที่เปิดรับทางเลือกใหม่ ปี 2570 เป็นปีแห่งการทดลองและเรียนรู้ แต่ดวงจะเดินได้งดงามเมื่อคุณเลือกสิ่งสำคัญและทำให้ต่อเนื่อง ไม่เริ่มหลายทางจนพลังแตกกระจาย`;
-
-  const workReading = hasRepeats
-    ? {
-      omen: 'ดวงการงานเด่นด้านการต่อยอด ความรับผิดชอบ และการทำเรื่องเดิมให้เกิดผลชัดเจน',
-      advice: `เลขประจำใจ ${signature.num} ปรากฏซ้ำในบันทึกของคุณ โหราจารย์อ่านเป็นสัญลักษณ์ของพลังที่ชอบความชัดเจน ปีนี้ให้ใช้จุดแข็งกับงานที่ต้องติดตามและสานต่อ ระวังรับทุกอย่างไว้เองจนไม่มีเวลาพัก`,
-    }
-    : {
-      omen: 'ดวงการงานเปิดรับการเปลี่ยนแปลง โปรเจกต์ใหม่ และการเรียนรู้ทักษะที่ไม่คุ้นเคย',
-      advice: `คุณเปลี่ยนเลข ${uniqueCount} แบบจาก ${totalRounds} งวด เป็นลายเซ็นของนักทดลอง ปีนี้เหมาะกับการเปิดรับวิธีทำงานใหม่ แต่ควรจัดลำดับความสำคัญและปิดงานสำคัญให้จบก่อนเริ่มเรื่องถัดไป`,
-    };
-
-  const financeReading = hasRepeats
-    ? {
-      omen: 'ดวงการเงินเด่นเมื่อมีเป้าหมายและวินัยที่ทำซ้ำได้',
-      advice: 'พลังเลขที่กลับมาซ้ำเตือนให้สร้างระบบการเงินที่ทำได้จริง แบ่งเงินใช้ เงินออม และค่าใช้จ่ายจำเป็นให้ชัด ระวังความคุ้นเคยจนลืมทบทวนรายจ่าย',
-    }
-    : {
-      omen: 'ดวงการเงินมีจังหวะใช้จ่ายกับประสบการณ์และสิ่งใหม่ ๆ ได้ง่าย',
-      advice: 'ก่อนรับโอกาสหรือซื้อสิ่งที่สนใจ ให้เว้นช่วงคิดและกำหนดวงเงินสำหรับความสุขไว้ล่วงหน้า การแยกเงินเก็บออกจากเงินใช้จะช่วยให้เดินตามเป้าหมายได้มั่นคง',
-    };
-
-  const loveReading = evenPct >= 40 && evenPct <= 60
-    ? {
-      omen: 'ดวงความสัมพันธ์ต้องการความสมดุล การให้และการรับควรเดินไปพร้อมกัน',
-      advice: 'ปีนี้ให้ความสำคัญกับการพูดความรู้สึกอย่างตรงไปตรงมา คนโสดเปิดโอกาสให้คนที่คุยกันสบายใจได้เข้ามา ส่วนคนมีคู่ควรแบ่งเวลาและรับฟังกันโดยไม่คิดแทนอีกฝ่าย',
-    }
-    : {
-      omen: 'ดวงความสัมพันธ์เตือนเรื่องการรักษาสมดุลระหว่างความต้องการของตัวเองกับคนรอบข้าง',
-      advice: 'อย่ารีบตัดสินความสัมพันธ์จากอารมณ์เพียงครั้งเดียว คนโสดค่อย ๆ เรียนรู้กันไป ส่วนคนมีคู่ควรพูดสิ่งที่ต้องการให้ชัด พร้อมเปิดพื้นที่ให้อีกฝ่ายได้เป็นตัวเอง',
-    };
-
-  const healthReading = ritual.key === 'evening'
-    ? {
-      omen: `จังหวะประจำของคุณอยู่ช่วง ${ritual.range} และเวลาเลือกเฉลี่ย ${avgTimeLabel}`,
-      advice: 'ปีนี้ให้ระวังการเลื่อนเวลาพักเพราะภาระที่ค้างอยู่ จัดเวลานอนให้พอ พักสายตาและขยับร่างกายระหว่างวัน หากมีอาการผิดปกติให้ปรึกษาผู้เชี่ยวชาญ',
-    }
-    : {
-      omen: `จังหวะประจำของคุณอยู่ช่วง ${ritual.range} และเวลาเลือกเฉลี่ย ${avgTimeLabel}`,
-      advice: 'รักษาจังหวะพักผ่อนให้สม่ำเสมอ อย่าปล่อยให้ตารางงานเบียดเวลานอน ออกกำลังกายหรือยืดเหยียดตามกำลัง และดูแลสุขภาพตามคำแนะนำของผู้เชี่ยวชาญ',
-    };
-
+  const fortuneByGroup = {
+    steady: {
+      work: ['ดวงงานเด่นจากความสม่ำเสมอ มีเกณฑ์ได้รับความไว้วางใจให้ดูแลงานต่อเนื่อง', 'ใช้ความละเอียดและความรับผิดชอบเป็นจุดแข็ง แต่อย่ารับภาระไว้คนเดียว'],
+      finance: ['การเงินเหมาะกับการค่อย ๆ สะสมและวางแผนระยะยาว', 'ตั้งเป้าออมให้ชัดและทบทวนรายจ่ายเป็นระยะ อย่าชะล่าใจกับสิ่งที่คุ้นเคย'],
+      love: ['ความรักเด่นที่ความมั่นคงและการกระทำที่สม่ำเสมอ', 'บอกความรู้สึกให้อีกฝ่ายรับรู้บ้าง อย่าคิดว่าความเงียบคือความเข้าใจ'],
+      health: ['พลังโดยรวมควรเน้นการรักษาจังหวะชีวิตให้สม่ำเสมอ', 'ระวังทุ่มเทกับหน้าที่จนลืมพัก แบ่งเวลานอนและเวลาส่วนตัวให้ชัด'],
+    },
+    explore: {
+      work: ['ดวงงานเปิดรับโอกาสใหม่ การเรียนรู้ และการเปลี่ยนบทบาท', 'ลองสิ่งใหม่ได้ แต่อย่าลืมปิดงานสำคัญให้จบก่อนเริ่มหลายทาง'],
+      finance: ['การเงินมีจังหวะใช้จ่ายเพื่อประสบการณ์หรือสิ่งที่สนใจ', 'กำหนดงบสำหรับการลองสิ่งใหม่และกันเงินออมไว้ก่อนใช้'],
+      love: ['ความรักมีโอกาสเกิดจากการพบปะหรือกิจกรรมใหม่ ๆ', 'เปิดใจได้ แต่อย่ารีบตัดสินใครจากความประทับใจครั้งแรก'],
+      health: ['พลังชีวิตเหมาะกับการเปลี่ยนกิจวัตรให้สดชื่นขึ้น', 'รักษาเวลาพักให้สม่ำเสมอ แม้ตารางงานหรือกิจกรรมจะเปลี่ยนบ่อย'],
+    },
+    pattern: {
+      work: ['ดวงงานเด่นกับงานที่ต้องสังเกตรายละเอียดและมองหารูปแบบ', 'ใช้ความช่างสังเกตให้เป็นประโยชน์ แต่ตรวจข้อมูลซ้ำก่อนสรุป'],
+      finance: ['การเงินควรให้ความสำคัญกับรายละเอียดเล็ก ๆ ที่รวมกันเป็นรายจ่ายก้อนใหญ่', 'ตรวจรายการใช้จ่ายและเงื่อนไขก่อนตัดสินใจ'],
+      love: ['ความรักเด่นจากความใส่ใจในรายละเอียดเล็กน้อย', 'อย่าคาดหวังให้อีกฝ่ายอ่านใจ พูดความต้องการให้ชัด'],
+      health: ['ควรใส่ใจสัญญาณเล็ก ๆ จากร่างกายและอารมณ์', 'พักสายตา เปลี่ยนอิริยาบถ และขอคำแนะนำจากผู้เชี่ยวชาญเมื่อมีอาการผิดปกติ'],
+    },
+    focus: {
+      work: ['ดวงงานเด่นเมื่อเลือกเป้าหมายชัดและเดินหน้าอย่างมีทิศทาง', 'ใช้ความกล้าตัดสินใจควบคู่กับการรับฟังความเห็นรอบด้าน'],
+      finance: ['การเงินไปได้ดีเมื่อกำหนดเป้าหมายและขอบเขตการใช้จ่าย', 'ก่อนตัดสินใจเรื่องเงินก้อน ให้เปรียบเทียบทางเลือกและเผื่อเงินสำรอง'],
+      love: ['ความรักต้องอาศัยการเข้าใจความต่างและการสื่อสารตรงไปตรงมา', 'ลดการด่วนสรุป เปิดพื้นที่ให้กันและกันได้อธิบาย'],
+      health: ['พลังชีวิตควรรักษาสมดุลระหว่างการมุ่งมั่นกับการพักผ่อน', 'อย่าฝืนร่างกายเพื่อให้ทันเป้าหมาย หากมีอาการผิดปกติให้พบผู้เชี่ยวชาญ'],
+    },
+    balance: {
+      work: ['ดวงงานเด่นด้านการประสานหลายมุมมองและหาทางออกที่ลงตัว', 'เมื่อต้องเลือก ให้กำหนดเกณฑ์สำคัญไว้ก่อน จะช่วยไม่ให้ลังเลนาน'],
+      finance: ['การเงินเหมาะกับการแบ่งสัดส่วนให้สมดุลระหว่างใช้ ออม และสำรอง', 'ทบทวนแผนเป็นระยะ แต่อย่าปรับเปลี่ยนบ่อยโดยไม่มีเหตุผล'],
+      love: ['ความรักเด่นเมื่อให้และรับอย่างพอดี', 'รักษาพื้นที่ของตัวเองและรับฟังความต้องการของอีกฝ่ายไปพร้อมกัน'],
+      health: ['พลังชีวิตเหมาะกับกิจวัตรที่พอดีและทำได้ต่อเนื่อง', 'เลือกวิธีดูแลตัวเองที่เหมาะกับชีวิตจริง ไม่หักโหมตามกระแส'],
+    },
+  };
+  const fortune = fortuneByGroup[behavior.group] || fortuneByGroup.balance;
   const forecastSections = [
-    { key: 'work', icon: '✦', title: 'การงาน', omen: workReading.omen, advice: workReading.advice },
-    { key: 'finance', icon: '◈', title: 'การเงิน', omen: financeReading.omen, advice: financeReading.advice },
-    { key: 'love', icon: '♡', title: 'ความรัก', omen: loveReading.omen, advice: loveReading.advice },
-    { key: 'health', icon: '☾', title: 'สุขภาพและพลังใจ', omen: healthReading.omen, advice: healthReading.advice },
+    { key: 'work', icon: '✦', title: 'การงาน', omen: fortune.work[0], advice: fortune.work[1] },
+    { key: 'finance', icon: '◈', title: 'การเงิน', omen: fortune.finance[0], advice: fortune.finance[1] },
+    { key: 'love', icon: '♡', title: 'ความรัก', omen: fortune.love[0], advice: fortune.love[1] },
+    { key: 'health', icon: '☾', title: 'สุขภาพและพลังใจ', omen: fortune.health[0], advice: fortune.health[1] },
   ];
 
-  const forecastOverview = `${overallTone} ลายเซ็นอีกด้านของคุณคือ ${paritySignature.toLowerCase()} และการเลือกช่วง ${rangeName} โดยมีเลขเสริมชะตาเชิงสัญลักษณ์ ${luckyNumber2570} เป็นเครื่องเตือนใจให้เดินหน้าอย่างมีสติ`;
-
+  const forecastOverview = `ปี 2570 ไพ่ “${archetype.thTitle}” ชวนให้คุณใช้จุดเด่นของตัวเองให้เต็มที่ จุดแข็งของคุณคือ ${behavior.strength} ส่วนคำเตือนสำคัญคือ ${behavior.caution} ปีนี้จะก้าวหน้าได้ดีเมื่อคุณใช้ความถนัดควบคู่กับการรู้จังหวะผ่อนหนักผ่อนเบา`;
   const forecastText = [
     forecastOverview,
     ...forecastSections.map((section) => `${section.title}: ${section.omen} ${section.advice}`),
     `เลขเสริมชะตาเชิงสัญลักษณ์ปี 2570 คือ ${luckyNumber2570}`,
-    'คำพยากรณ์นี้อ่านจากรูปแบบเลขที่เลือกเพื่อความบันเทิงและการสะท้อนตนเอง ไม่ใช่การยืนยันอนาคตหรือคำแนะนำทางการแพทย์',
+    'คำพยากรณ์นี้เป็นการอ่านเชิงโหราศาสตร์เพื่อความบันเทิงและการสะท้อนตนเอง ไม่ใช่การรับประกันอนาคตหรือการวินิจฉัยสุขภาพ',
   ].join(' ');
-
-  const auraAspect = hasRepeats
-    ? `ศิลาจำหลักเลข ${signature.num} • ${ritual.label}`
-    : `เส้นทางเลขไม่ซ้ำ ${uniqueCount}/${totalRounds} • เลขหลักหน่วยเด่น ${favoriteLastDigit}`;
 
   return {
     prophecyText,
@@ -354,7 +440,10 @@ function buildPersonalizedOracle(stats) {
     forecastOverview,
     forecastSections,
     luckyNumber2570,
-    auraAspect,
+    behaviorTagline: behavior.tagline,
+    behaviorPersonality: behavior.personality,
+    behaviorStrength: behavior.strength,
+    behaviorCaution: behavior.caution,
     matchedCount,
     closeCount,
   };
@@ -579,55 +668,17 @@ export function computeOracleProfile(empCode, rounds) {
     matchedCount: personalized.matchedCount,
     closeCount: personalized.closeCount,
     luckyNumber2570: personalized.luckyNumber2570,
-    auraAspect: personalized.auraAspect,
+    auraAspect: personalized.behaviorTagline,
+    behaviorTagline: personalized.behaviorTagline,
+    behaviorPersonality: personalized.behaviorPersonality,
+    behaviorStrength: personalized.behaviorStrength,
+    behaviorCaution: personalized.behaviorCaution,
   };
 }
 
 
 function buildPersonalTitle(stats) {
-  const roleByArchetype = {
-    sovereign: 'ผู้พิทักษ์ศิลา',
-    seeker: 'นักพเนจรแห่งดวงดาว',
-    timekeeper: 'ผู้คุมจังหวะกาล',
-    striker: 'นักล่าประกายโชค',
-    mirror: 'ผู้ถอดรหัสกระจก',
-    alchemist: 'นักแปรธาตุสนธยา',
-  };
-  const {
-    archetypeKey,
-    hasRepeats,
-    signature,
-    firstPick,
-    latestPick,
-    totalRounds,
-    uniqueCount,
-    evenPct,
-    oddPct,
-    highCount,
-    lowCount,
-    doublesCount,
-  } = stats;
-
-  let behaviorMark;
-  if (hasRepeats) {
-    behaviorMark = `ผู้รักษาเลข ${signature.num}`;
-  } else if (totalRounds > 1) {
-    behaviorMark = `นักเปลี่ยนเลข ${uniqueCount}/${totalRounds} งวด`;
-  } else {
-    behaviorMark = `ผู้เริ่มจารึก ${latestPick}`;
-  }
-
-  let patternMark;
-  if (evenPct >= 60) patternMark = `เลือกเลขคู่ ${evenPct}%`;
-  else if (oddPct >= 60) patternMark = `เลือกเลขคี่ ${oddPct}%`;
-  else if (highCount > lowCount) patternMark = `เลือกเลข 50–99 ${highCount} งวด`;
-  else if (lowCount > highCount) patternMark = `เลือกเลข 00–49 ${lowCount} งวด`;
-  else if (doublesCount > 0) patternMark = `พบเลขเบิ้ล ${doublesCount} ครั้ง`;
-  else patternMark = `เลขคู่ ${evenPct}% · เลขคี่ ${oddPct}%`;
-
-  // The personal behavior marks are based on the player's own selection trail.
-  // Employee identity is displayed separately in the leaderboard.
-  return `${roleByArchetype[archetypeKey] || 'จอมเวท'} • ${behaviorMark} • ${patternMark}`;
+  return stats.archetype?.thTitle || TAROT_ARCHETYPES[stats.archetypeKey]?.thTitle || 'ผู้เริ่มจารึก';
 }
 
 function selectTopAwardWinners(candidates, { compare, tieKey, metric }) {
