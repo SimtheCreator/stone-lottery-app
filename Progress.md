@@ -226,3 +226,14 @@
 - รวมเข้า `main` ผ่าน PR #11 ด้วย squash commit `2d40f0e81f86083a48956fdc3ace9b3df7358636`
 - Vercel Preview ของ PR #11 รายงาน `Deployment has completed`; Production deployment ของ main ล่าสุดรายงาน `success — Deployment has completed`
 - การจับคู่ผลรางวัลที่ยังไม่ผูก Archive ใน PR #9 ยังคงเป็นการเปลี่ยน logic การอ่าน/คำนวณ ไม่ได้ลบหรือเขียนทับ Archive เดิม
+
+
+## Milestone: Leaderboard Statistics-Only Presentation (PR in progress)
+
+- เอาฉายา/Archetype และคำอธิบายพฤติกรรมการเลือกเลขออกจากการ์ด Top 3
+- การ์ด Top 3 แสดงชื่อเล่น/รหัส คะแนนอันดับ จำนวนงวดที่เข้าร่วม และจำนวนครั้งที่ตรงเป๊ะ เฉียด สลับหลัก และถูก 1 หลัก
+- ถ้ารายบุคคลยังไม่มีผลรางวัลจาก Archive ที่ยืนยัน จะแสดงสถานะรอผล แทนการแสดงเลข 0 ให้ดูเหมือนผ่านการตรวจแล้ว
+- ปรับตารางอันดับให้ใช้คอลัมน์ตัวเลขตรงกับสถิติบนการ์ด และตัดคอลัมน์ฉายา Streak และเลขเด่นออก
+- ช่องค้นหาจะค้นหาด้วยชื่อเล่นหรือรหัสพนักงาน ไม่ค้นหาฉายาหรือเลขเด่น
+- ไม่เปลี่ยนสูตรคะแนนและไม่แก้ไขข้อมูล Firestore
+- อยู่บน branch `feature/leaderboard-statistics-only`; รอ Vercel Preview และ review ก่อน merge
