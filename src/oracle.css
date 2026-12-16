@@ -2495,3 +2495,34 @@
     grid-template-columns: 1fr;
   }
 }
+
+
+/* Thai-first text wrapping: keep normal word breaks and never force mid-word splits. */
+.oracle-fortune-overview,
+.oracle-fortune-card,
+.oracle-love-case,
+.oracle-fortune-overview > .oracle-block-text,
+.oracle-fortune-omen,
+.oracle-fortune-advice,
+.oracle-love-case h4 {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: break-word;
+  line-break: loose;
+  hyphens: none;
+}
+
+.oracle-fortune-overview > .oracle-block-text,
+.oracle-fortune-omen,
+.oracle-fortune-advice,
+.oracle-love-case h4 {
+  text-wrap: pretty;
+}
+
+.oracle-fortune-omen,
+.oracle-fortune-advice,
+.oracle-love-case h4 {
+  display: block;
+}
