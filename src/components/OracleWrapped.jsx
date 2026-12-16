@@ -125,7 +125,7 @@ function TarotFrontCard({ profile }) {
       <div>
         <div className="oracle-tarot-en">{a.enTitle}</div>
         <div className="oracle-tarot-th oracle-tarot-personal-title">{profile.personalTitle}</div>
-        <div className="oracle-tarot-tag">{a.thTitle} • {profile.auraAspect}</div>
+        <div className="oracle-tarot-tag">{a.element}</div>
       </div>
     </div>
   );
@@ -930,7 +930,7 @@ export default function OracleWrapped({
                   <>
                     ไพ่ของคุณคือ{' '}
                     <strong>
-                      {profile.personalTitle} — {profile.archetype.thTitle}
+                      {profile.personalTitle}
                     </strong>{' '}
                     — กด &quot;ไปต่อ&quot; เพื่ออ่านคำทำนายเต็ม
                   </>
@@ -947,7 +947,7 @@ export default function OracleWrapped({
             <p className="oracle-eyebrow">Chapter VI • Grand Finale</p>
             <h1 className="oracle-title oracle-personal-title">{profile.personalTitle}</h1>
             <p className="oracle-subtitle" style={{ marginBottom: '12px' }}>
-              ไพ่ประจำสายเวท: {profile.archetype.thTitle} • {profile.archetype.enTitle} • {profile.archetype.element}
+              ลายเซ็นตัวเลขของคุณ: {profile.behaviorTagline} • {profile.archetype.element}
             </p>
             <div className="oracle-center-flex" style={{ marginBottom: '20px' }}>
               <div className="oracle-lucky-pill">
@@ -980,15 +980,15 @@ export default function OracleWrapped({
                   <div className="oracle-reading-heading">
                     <span aria-hidden="true">✧</span>
                     <div>
-                      <h2 className="oracle-block-heading">ผังตัวเลขที่ใช้เปิดคำพยากรณ์</h2>
-                      <p>อ่านจากประวัติการเลือกเลขที่บันทึกไว้จริง</p>
+                      <h2 className="oracle-block-heading">ทำไมคุณจึงได้ฉายานี้</h2>
+                      <p>รูปแบบการเลือกเลขของคุณสะท้อนบุคลิกบางด้านอย่างไร</p>
                     </div>
                   </div>
                   <p className="oracle-block-text">{profile.prophecyText}</p>
                   <div className="oracle-reading-facts">
-                    <span>{profile.totalRounds} งวดที่เลือก</span>
-                    <span>{profile.hasRepeats ? `เลขซ้ำเด่น ${profile.signature.num}` : `เลขไม่ซ้ำ ${profile.uniqueCount} แบบ`}</span>
-                    <span>เลขคู่ {profile.evenPct}% · เลขคี่ {profile.oddPct}%</span>
+                    <span>เลือกเลข {profile.totalRounds} ครั้ง</span>
+                    <span>{profile.behaviorTagline}</span>
+                    <span>จุดเด่น: {profile.behaviorStrength}</span>
                   </div>
                 </section>
 
