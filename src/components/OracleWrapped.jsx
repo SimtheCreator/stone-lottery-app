@@ -295,6 +295,15 @@ export default function OracleWrapped({
     [selections, archives, drawResults]
   );
 
+  // Keep an open Oracle reading synchronized with real-time Firestore updates.
+  // This ensures a new selection (including the Dec 17 round) refreshes the
+  // participant's average time, participation count and result statistics.
+  useEffect(() => {
+    if (stage !== 'story' || !profile?.emp?.id) return;
+    const refreshedProfile = computeOracleProfile(profile.emp.id, rounds);
+    if (refreshedProfile) setProfile(refreshedProfile);
+  }, [rounds, stage, profile?.emp?.id]);
+
   const enterStory = useCallback(
     (rawCode) => {
       const code = normalizeParticipantCode(rawCode);
