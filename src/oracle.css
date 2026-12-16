@@ -2742,3 +2742,433 @@
     font-size: 0.66rem;
   }
 }
+
+
+/* Mystic Luxury Award Pass — preview branch */
+.lb-section-heading {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding-bottom: 8px;
+  letter-spacing: 0.01em;
+  text-shadow: 0 0 18px rgba(255, 212, 117, 0.18);
+}
+
+.lb-section-heading::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 52px;
+  height: 1px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ffe6a3, rgba(255, 212, 117, 0));
+  box-shadow: 0 0 12px rgba(255, 212, 117, 0.5);
+}
+
+.lb-award-card {
+  --award-accent: 255, 212, 117;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid rgba(var(--award-accent), 0.28);
+  border-radius: 17px;
+  padding: 16px 17px 15px;
+  background:
+    linear-gradient(145deg, rgba(41, 22, 88, 0.94), rgba(18, 9, 52, 0.94)),
+    rgba(19, 10, 58, 0.9);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.055),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.22),
+    0 12px 26px rgba(5, 2, 24, 0.2);
+  transition:
+    transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 260ms ease,
+    box-shadow 260ms ease,
+    background 260ms ease;
+}
+
+.lb-award-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.82;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(var(--award-accent), 0.16), transparent 38%),
+    radial-gradient(circle at 0% 100%, rgba(157, 78, 221, 0.1), transparent 40%);
+}
+
+.lb-award-card::after {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  top: -55%;
+  left: -44%;
+  width: 30%;
+  height: 210%;
+  pointer-events: none;
+  opacity: 0;
+  transform: rotate(24deg) translateX(-120%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), rgba(var(--award-accent), 0.16), transparent);
+}
+
+.lb-award-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(var(--award-accent), 0.62);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 18px 38px rgba(4, 1, 22, 0.34),
+    0 0 24px rgba(var(--award-accent), 0.11);
+}
+
+.lb-award-card:hover::after {
+  animation: lbAwardSheen 1.1s ease-out;
+}
+
+@keyframes lbAwardSheen {
+  0% { opacity: 0; transform: rotate(24deg) translateX(-120%); }
+  28% { opacity: 0.9; }
+  100% { opacity: 0; transform: rotate(24deg) translateX(520%); }
+}
+
+.lb-award-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.lb-award-card-heartbreak { --award-accent: 153, 236, 255; }
+.lb-award-card-precision { --award-accent: 255, 212, 117; }
+.lb-award-card-streak { --award-accent: 255, 164, 107; }
+.lb-award-card-loyal { --award-accent: 191, 207, 150; }
+.lb-award-card-explorer { --award-accent: 190, 153, 255; }
+.lb-award-card-clutch {
+  --award-accent: 255, 212, 117;
+  grid-column: 1 / -1;
+  background:
+    radial-gradient(ellipse at 88% 0%, rgba(255, 212, 117, 0.16), transparent 42%),
+    linear-gradient(125deg, rgba(52, 28, 100, 0.98), rgba(22, 10, 59, 0.98) 58%, rgba(38, 17, 78, 0.98));
+  border-color: rgba(255, 212, 117, 0.48);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 245, 218, 0.1),
+    0 14px 34px rgba(7, 2, 28, 0.3),
+    0 0 26px rgba(255, 212, 117, 0.08);
+}
+
+.lb-award-card-clutch .lb-award-head {
+  max-width: 78%;
+  margin-bottom: 13px;
+}
+
+.lb-award-card-clutch .lb-award-head::after {
+  content: 'MYSTIC SPEED AWARD';
+  display: inline-flex;
+  align-items: center;
+  margin-left: auto;
+  padding: 5px 9px;
+  border: 1px solid rgba(255, 212, 117, 0.28);
+  border-radius: 999px;
+  color: #ffe6a3;
+  background: rgba(255, 212, 117, 0.08);
+  font-family: var(--font-mystic);
+  font-size: 0.56rem;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+}
+
+.lb-award-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  border: 1px solid rgba(var(--award-accent), 0.32);
+  border-radius: 14px;
+  background:
+    radial-gradient(circle at 50% 30%, rgba(var(--award-accent), 0.2), transparent 70%),
+    rgba(10, 5, 35, 0.48);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 0 18px rgba(var(--award-accent), 0.1);
+  font-size: 1.55rem;
+  filter: drop-shadow(0 2px 8px rgba(var(--award-accent), 0.18));
+}
+
+.lb-award-title {
+  font-size: 0.98rem;
+  letter-spacing: 0.01em;
+  text-shadow: 0 2px 12px rgba(var(--award-accent), 0.12);
+}
+
+.lb-award-sub {
+  margin-top: 2px;
+  line-height: 1.55;
+}
+
+.lb-award-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border: 1px solid rgba(var(--award-accent), 0.16);
+  border-radius: 999px;
+  background: rgba(var(--award-accent), 0.06);
+  letter-spacing: 0.01em;
+}
+
+.lb-award-card-clutch .lb-award-count {
+  color: #ffe6a3;
+}
+
+.lb-award-row.lb-award-rank-group {
+  border: 1px solid rgba(255, 255, 255, 0.045);
+  background: linear-gradient(115deg, rgba(64, 39, 112, 0.44), rgba(24, 12, 64, 0.58));
+  border-radius: 12px;
+  padding: 9px 11px;
+  transition: border-color 220ms ease, background 220ms ease, transform 220ms ease;
+}
+
+.lb-award-row.lb-award-rank-group:hover {
+  border-color: rgba(var(--award-accent), 0.24);
+  background: linear-gradient(115deg, rgba(75, 47, 126, 0.5), rgba(30, 14, 75, 0.7));
+  transform: translateX(2px);
+}
+
+.lb-award-rank.lb-award-medal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  font-size: 1.12rem;
+  filter: drop-shadow(0 2px 6px rgba(255, 212, 117, 0.22));
+}
+
+.lb-award-card-clutch .lb-award-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.lb-award-card-clutch .lb-award-row.lb-award-rank-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  min-height: 116px;
+  gap: 8px;
+  padding: 13px 14px;
+  border-color: rgba(255, 212, 117, 0.17);
+  background:
+    radial-gradient(circle at 100% 0%, rgba(255, 212, 117, 0.1), transparent 55%),
+    rgba(14, 7, 43, 0.56);
+}
+
+.lb-award-card-clutch .lb-award-rank-1 {
+  border-color: rgba(255, 212, 117, 0.5) !important;
+  background:
+    radial-gradient(circle at 90% 0%, rgba(255, 212, 117, 0.2), transparent 65%),
+    linear-gradient(145deg, rgba(88, 61, 111, 0.44), rgba(31, 16, 66, 0.84)) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 241, 197, 0.1), 0 0 20px rgba(255, 212, 117, 0.08);
+}
+
+.lb-award-card-clutch .lb-award-rank-2 {
+  border-color: rgba(207, 221, 241, 0.24) !important;
+}
+
+.lb-award-card-clutch .lb-award-rank-3 {
+  border-color: rgba(205, 139, 92, 0.28) !important;
+}
+
+.lb-award-card-clutch .lb-award-rank-names {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+}
+
+.lb-award-card-clutch .lb-award-fastest-person {
+  gap: 5px;
+}
+
+.lb-award-card-clutch .lb-award-fastest-person strong {
+  font-size: 1.04rem;
+  letter-spacing: 0.01em;
+}
+
+.lb-award-card-clutch .lb-award-fastest-person small {
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  padding: 5px 8px;
+  border: 1px solid rgba(153, 236, 255, 0.14);
+  border-radius: 8px;
+  background: rgba(153, 236, 255, 0.055);
+  color: #bcefff;
+  font-size: 0.72rem;
+}
+
+.lb-award-card-clutch .lb-award-more {
+  border-color: rgba(255, 212, 117, 0.34);
+  background: linear-gradient(100deg, rgba(255, 212, 117, 0.1), rgba(157, 78, 221, 0.12));
+}
+
+.lb-podium-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(153, 236, 255, 0.08), transparent 48%),
+    linear-gradient(155deg, rgba(34, 18, 78, 0.94), rgba(15, 7, 44, 0.96));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.055), 0 12px 28px rgba(5, 2, 22, 0.2);
+  transition: transform 260ms ease, box-shadow 260ms ease, border-color 260ms ease;
+}
+
+.lb-podium-card::before {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  inset: -45% 15% auto;
+  height: 130px;
+  border-radius: 50%;
+  background: rgba(255, 212, 117, 0.12);
+  filter: blur(42px);
+  pointer-events: none;
+}
+
+.lb-podium-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.lb-podium-card:hover {
+  transform: translateY(-4px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 18px 36px rgba(5, 2, 22, 0.34);
+}
+
+.lb-podium-card.rank-1 {
+  border-color: rgba(255, 212, 117, 0.8);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 249, 222, 0.18),
+    0 0 34px rgba(255, 212, 117, 0.14),
+    0 14px 30px rgba(5, 2, 22, 0.3);
+}
+
+.lb-podium-card.rank-1::before {
+  background: rgba(255, 212, 117, 0.24);
+  animation: lbPodiumAura 4.8s ease-in-out infinite;
+}
+
+.lb-podium-card.rank-2::before { background: rgba(207, 221, 241, 0.17); }
+.lb-podium-card.rank-3::before { background: rgba(205, 139, 92, 0.18); }
+
+@keyframes lbPodiumAura {
+  0%, 100% { opacity: 0.62; transform: scale(0.92); }
+  50% { opacity: 1; transform: scale(1.12); }
+}
+
+.lb-podium-medal {
+  display: inline-block;
+  filter: drop-shadow(0 4px 12px rgba(255, 212, 117, 0.3));
+  animation: lbMedalFloat 3.8s ease-in-out infinite;
+}
+
+.lb-podium-card.rank-2 .lb-podium-medal { animation-delay: 0.35s; }
+.lb-podium-card.rank-3 .lb-podium-medal { animation-delay: 0.7s; }
+
+@keyframes lbMedalFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+.lb-award-modal-backdrop {
+  background:
+    radial-gradient(circle at 50% 8%, rgba(93, 50, 153, 0.24), transparent 36%),
+    rgba(8, 3, 26, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.lb-award-dialog {
+  position: relative;
+  isolation: isolate;
+  border-radius: 20px;
+  border-color: rgba(255, 212, 117, 0.58);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(157, 78, 221, 0.24), transparent 46%),
+    linear-gradient(160deg, rgba(38, 20, 84, 0.99), rgba(15, 7, 44, 0.99));
+  box-shadow: 0 34px 90px rgba(0, 0, 0, 0.74), 0 0 36px rgba(255, 212, 117, 0.1);
+}
+
+.lb-award-dialog::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 7px;
+  border: 1px solid rgba(255, 212, 117, 0.1);
+  border-radius: 14px;
+  pointer-events: none;
+}
+
+.lb-award-modal-header {
+  background: linear-gradient(100deg, rgba(255, 212, 117, 0.055), transparent 70%);
+}
+
+.lb-award-modal-row {
+  transition: background 180ms ease;
+}
+
+.lb-award-modal-row:hover {
+  background: rgba(255, 212, 117, 0.065);
+}
+
+@media (max-width: 720px) {
+  .lb-award-card-clutch {
+    grid-column: auto;
+  }
+
+  .lb-award-card-clutch .lb-award-list {
+    grid-template-columns: 1fr;
+  }
+
+  .lb-award-card-clutch .lb-award-row.lb-award-rank-group {
+    min-height: 0;
+  }
+
+  .lb-award-card-clutch .lb-award-head {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 560px) {
+  .lb-award-card {
+    border-radius: 15px;
+    padding: 14px;
+  }
+
+  .lb-award-card-clutch .lb-award-head::after {
+    display: none;
+  }
+
+  .lb-award-card-clutch .lb-award-fastest-person strong {
+    font-size: 0.98rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lb-award-card,
+  .lb-award-row.lb-award-rank-group,
+  .lb-podium-card {
+    transition: none;
+  }
+
+  .lb-award-card:hover::after,
+  .lb-podium-medal,
+  .lb-podium-card.rank-1::before {
+    animation: none !important;
+  }
+}
