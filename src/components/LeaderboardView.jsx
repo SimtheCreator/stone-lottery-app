@@ -94,7 +94,10 @@ export default function LeaderboardView({
   };
 
   const renderAwardCard = (award) => (
-    <div key={award.id} className={`lb-award-card ${numberStyleAwardIds.includes(award.id) ? 'lb-award-card-compare' : ''}`}>
+    <div
+      key={award.id}
+      className={`lb-award-card lb-award-card-${award.id} ${numberStyleAwardIds.includes(award.id) ? 'lb-award-card-compare' : ''}`}
+    >
       <div className="lb-award-head">
         <span className="lb-award-icon" aria-hidden="true">{award.icon}</span>
         <div className="lb-award-heading-copy">
@@ -110,7 +113,7 @@ export default function LeaderboardView({
           </div>
           <div className="lb-award-list">
             {groupAwardWinnersByRank(award.winners.filter((winner) => winner.rank <= 3)).map((group) => (
-              <div key={group.rank} className="lb-award-row lb-award-rank-group">
+              <div key={group.rank} className={`lb-award-row lb-award-rank-group lb-award-rank-${group.rank}`}>
                 <span className="lb-award-rank lb-award-medal">{formatAwardRank(group.rank)}</span>
                 <div className="lb-award-rank-names">
                   {group.winners.map((winner) => (
