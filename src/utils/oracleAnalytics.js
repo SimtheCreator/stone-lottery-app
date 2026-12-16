@@ -460,19 +460,20 @@ function buildPersonalizedOracle(stats) {
   ];
 
   const forecastOverview = `ปี 2570 ไพ่ “${archetype.thTitle}” ชวนให้คุณใช้จุดเด่นของตัวเองให้เต็มที่ จุดแข็งของคุณคือ ${behavior.strength} ส่วนคำเตือนสำคัญคือ ${behavior.caution} ปีนี้จะก้าวหน้าได้ดีเมื่อคุณใช้ความถนัดควบคู่กับการรู้จังหวะผ่อนหนักผ่อนเบา`;
+  const exportForecastText = `ปี 2570 ไพ่ “${archetype.thTitle}” ชวนให้คุณใช้จุดเด่นด้าน${behavior.strength} ${fortune.work[1]}`;
   const forecastText = [
     forecastOverview,
     ...forecastSections.map((section) => section.cases
       ? `${section.title}: ${section.cases.map((item) => `${item.label}: ${item.omen} ${item.advice}`).join(' ')}`
       : `${section.title}: ${section.omen} ${section.advice}`),
-    `เลขเสริมชะตาเชิงสัญลักษณ์ปี 2570 คือ ${luckyNumber2570}`,
-    'คำพยากรณ์นี้เป็นการอ่านเชิงโหราศาสตร์เพื่อความบันเทิงและการสะท้อนตนเอง ไม่ใช่การรับประกันอนาคตหรือการวินิจฉัยสุขภาพ',
+    `เลขเสริมชะตาปี 2570 คือ ${luckyNumber2570}`,
   ].join(' ');
 
   return {
     prophecyText,
     forecastText,
     forecastOverview,
+    exportForecastText,
     forecastSections,
     luckyNumber2570,
     behaviorTagline: behavior.tagline,
