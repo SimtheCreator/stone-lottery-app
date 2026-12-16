@@ -419,17 +419,52 @@ function buildPersonalizedOracle(stats) {
     },
   };
   const fortune = fortuneByGroup[behavior.group] || fortuneByGroup.balance;
+  const loveCasesByGroup = {
+    steady: [
+      { key: 'single', label: 'คนโสด', omen: 'มีเกณฑ์พบคนที่ค่อย ๆ เข้ามาและแสดงความจริงใจผ่านการกระทำ', advice: 'อย่ารีบตัดสินจากคำพูดหวาน ๆ ให้เวลากับการดูความสม่ำเสมอ' },
+      { key: 'talking', label: 'มีคนคุย', omen: 'ความสัมพันธ์มีโอกาสชัดขึ้นเมื่อทั้งสองฝ่ายรักษาคำพูดและเวลาให้กัน', advice: 'ลองคุยเรื่องความคาดหวังตรง ๆ อย่าปล่อยให้อีกฝ่ายต้องเดาใจ' },
+      { key: 'partner', label: 'มีแฟน', omen: 'รักเด่นที่การดูแลกันในเรื่องเล็ก ๆ และความมั่นคงในชีวิตประจำวัน', advice: 'เติมช่วงเวลาพิเศษให้กัน อย่าให้ความเคยชินกลบความใส่ใจ' },
+      { key: 'spouse', label: 'มีคู่ครอง', omen: 'ปีนี้เหมาะกับการวางแผนบ้าน ครอบครัว และเป้าหมายระยะยาวร่วมกัน', advice: 'แบ่งหน้าที่และภาระให้สมดุล พร้อมหาเวลาคุยกันโดยไม่ใช่แค่เรื่องงานบ้าน' },
+    ],
+    explore: [
+      { key: 'single', label: 'คนโสด', omen: 'เสน่ห์มาจากการเปิดโลก พบคนใหม่ผ่านกิจกรรมหรือสังคมที่ไม่คุ้นเคย', advice: 'ลองเปิดใจให้คนต่างจากสเปกเดิม แต่ค่อย ๆ เรียนรู้กันก่อนผูกพัน' },
+      { key: 'talking', label: 'มีคนคุย', omen: 'ความสัมพันธ์อาจเดินหน้าเร็วเมื่อได้ทำสิ่งใหม่ร่วมกัน', advice: 'สนุกกับการเรียนรู้กัน แต่อย่าเพิ่งตีความความตื่นเต้นว่าเป็นความชัดเจน' },
+      { key: 'partner', label: 'มีแฟน', omen: 'รักต้องการประสบการณ์ใหม่เพื่อเติมสีสันและลดความจำเจ', advice: 'ชวนกันทำกิจกรรมหรือเดินทางสั้น ๆ พร้อมรับฟังว่าอีกฝ่ายชอบแบบไหน' },
+      { key: 'spouse', label: 'มีคู่ครอง', omen: 'การเปลี่ยนบรรยากาศหรือเริ่มเป้าหมายร่วมกันจะช่วยเติมพลังความสัมพันธ์', advice: 'ลองสร้างธรรมเนียมใหม่ของครอบครัว แต่คุยเรื่องเวลาและงบประมาณให้ลงตัว' },
+    ],
+    pattern: [
+      { key: 'single', label: 'คนโสด', omen: 'คุณอาจสะดุดใจกับคนที่มีรายละเอียดเล็ก ๆ ตรงกับสิ่งที่คุณชอบ', advice: 'มองภาพรวมของนิสัยและการปฏิบัติต่อผู้อื่น ไม่ตัดสินจากจุดที่ถูกใจเพียงอย่างเดียว' },
+      { key: 'talking', label: 'มีคนคุย', omen: 'มีโอกาสเห็นความรู้สึกที่แท้จริงผ่านการกระทำเล็ก ๆ ที่เกิดซ้ำ', advice: 'อย่าจับผิดทุกข้อความ ลองถามกันอย่างตรงไปตรงมาเมื่อมีข้อสงสัย' },
+      { key: 'partner', label: 'มีแฟน', omen: 'ความใส่ใจในรายละเอียดทำให้รักอบอุ่น แต่ความคาดหวังที่ไม่ได้พูดอาจทำให้เข้าใจผิด', advice: 'บอกสิ่งที่ต้องการอย่างชัดเจน แทนการรอให้อีกฝ่ายสังเกตเอง' },
+      { key: 'spouse', label: 'มีคู่ครอง', omen: 'เรื่องเล็กในบ้านจะเป็นกุญแจสำคัญของความเข้าใจในปีนี้', advice: 'คุยเรื่องหน้าที่ การเงิน และเวลาส่วนตัวให้ชัด แบ่งภาระอย่างเป็นธรรม' },
+    ],
+    focus: [
+      { key: 'single', label: 'คนโสด', omen: 'มีโอกาสดึงดูดคนที่ชื่นชมความชัดเจนและความมั่นใจของคุณ', advice: 'ลดความคาดหวังว่าทุกอย่างต้องตรงใจตั้งแต่แรก เปิดโอกาสให้คนได้แสดงตัวตน' },
+      { key: 'talking', label: 'มีคนคุย', omen: 'ถึงเวลาตรวจดูว่าความสัมพันธ์กำลังมุ่งไปในทิศทางเดียวกันหรือไม่', advice: 'ถามความตั้งใจอย่างสุภาพ อย่าปล่อยให้ความไม่ชัดเจนยืดเยื้อจนเหนื่อยใจ' },
+      { key: 'partner', label: 'มีแฟน', omen: 'ความรักจะมั่นคงเมื่อเป้าหมายของทั้งคู่เดินไปในทิศทางเดียวกัน', advice: 'ตัดสินใจเรื่องสำคัญด้วยการฟังกัน ไม่เอาชนะกันด้วยเหตุผลฝ่ายเดียว' },
+      { key: 'spouse', label: 'มีคู่ครอง', omen: 'เหมาะกับการตกลงเป้าหมายครอบครัวและจัดลำดับสิ่งสำคัญร่วมกัน', advice: 'แม้มีภาระมาก ควรแบ่งเวลาคุณภาพให้กันและตัดสินใจเรื่องใหญ่เป็นทีม' },
+    ],
+    balance: [
+      { key: 'single', label: 'คนโสด', omen: 'มีเสน่ห์กับคนที่คุยกันได้หลายเรื่องและเคารพพื้นที่ส่วนตัว', advice: 'เปิดโอกาสให้คนเข้ามา แต่รักษาขอบเขตและความต้องการของตัวเองไว้' },
+      { key: 'talking', label: 'มีคนคุย', omen: 'ความสัมพันธ์มีโอกาสพัฒนาเมื่อทั้งคู่ให้และรับอย่างพอดี', advice: 'ค่อย ๆ ปรับความคาดหวังให้ตรงกัน อย่าประคองความสัมพันธ์อยู่ฝ่ายเดียว' },
+      { key: 'partner', label: 'มีแฟน', omen: 'ปีนี้เด่นเรื่องการหาจุดสมดุลระหว่างเวลาให้กันกับเวลาส่วนตัว', advice: 'คุยเรื่องที่ไม่ลงตัวตั้งแต่ยังเป็นเรื่องเล็ก และยอมรับความต่างของกันและกัน' },
+      { key: 'spouse', label: 'มีคู่ครอง', omen: 'ความสัมพันธ์ราบรื่นขึ้นเมื่อแบ่งเวลา ภาระ และการตัดสินใจร่วมกันอย่างเป็นธรรม', advice: 'อย่าปล่อยให้เรื่องประจำวันกลายเป็นหน้าที่ฝ่ายใดฝ่ายหนึ่ง ชื่นชมและขอบคุณกันให้บ่อยขึ้น' },
+    ],
+  };
+  const loveCases = loveCasesByGroup[behavior.group] || loveCasesByGroup.balance;
   const forecastSections = [
     { key: 'work', icon: '✦', title: 'การงาน', omen: fortune.work[0], advice: fortune.work[1] },
     { key: 'finance', icon: '◈', title: 'การเงิน', omen: fortune.finance[0], advice: fortune.finance[1] },
-    { key: 'love', icon: '♡', title: 'ความรัก', omen: fortune.love[0], advice: fortune.love[1] },
+    { key: 'love', icon: '♡', title: 'ความรัก', omen: fortune.love[0], advice: fortune.love[1], cases: loveCases },
     { key: 'health', icon: '☾', title: 'สุขภาพและพลังใจ', omen: fortune.health[0], advice: fortune.health[1] },
   ];
 
   const forecastOverview = `ปี 2570 ไพ่ “${archetype.thTitle}” ชวนให้คุณใช้จุดเด่นของตัวเองให้เต็มที่ จุดแข็งของคุณคือ ${behavior.strength} ส่วนคำเตือนสำคัญคือ ${behavior.caution} ปีนี้จะก้าวหน้าได้ดีเมื่อคุณใช้ความถนัดควบคู่กับการรู้จังหวะผ่อนหนักผ่อนเบา`;
   const forecastText = [
     forecastOverview,
-    ...forecastSections.map((section) => `${section.title}: ${section.omen} ${section.advice}`),
+    ...forecastSections.map((section) => section.cases
+      ? `${section.title}: ${section.cases.map((item) => `${item.label}: ${item.omen} ${item.advice}`).join(' ')}`
+      : `${section.title}: ${section.omen} ${section.advice}`),
     `เลขเสริมชะตาเชิงสัญลักษณ์ปี 2570 คือ ${luckyNumber2570}`,
     'คำพยากรณ์นี้เป็นการอ่านเชิงโหราศาสตร์เพื่อความบันเทิงและการสะท้อนตนเอง ไม่ใช่การรับประกันอนาคตหรือการวินิจฉัยสุขภาพ',
   ].join(' ');
@@ -713,6 +748,16 @@ export function buildLeaderboardData(selections = {}, archives = [], drawResults
 
   const hasDrawResults = profiles.some((p) => p.hasDrawResults);
 
+  const cohortTimeSamples = profiles.reduce((sum, p) => sum + p.totalRounds, 0);
+  const cohortAverageHour = cohortTimeSamples > 0
+    ? profiles.reduce((sum, p) => sum + p.avgHour * p.totalRounds, 0) / cohortTimeSamples
+    : 12;
+  const FASTEST_PRIOR_ROUNDS = 3;
+  const MIN_FASTEST_ROUNDS = Math.max(
+    3,
+    Math.ceil(rounds.filter((round) => !round.isCurrent).length * 0.5)
+  );
+
   const scored = profiles.map((p) => {
     const nearMissScore = p.nearCount * 10 + p.swappedCount * 8 + p.oneDigitCount * 3;
     const luckPoints =
@@ -722,10 +767,18 @@ export function buildLeaderboardData(selections = {}, archives = [], drawResults
       p.oneDigitCount * 4 +
       p.totalRounds * 3 +
       p.maxStreak * 2;
+    const weightedAverageHour = (
+      p.avgHour * p.totalRounds +
+      cohortAverageHour * FASTEST_PRIOR_ROUNDS
+    ) / (p.totalRounds + FASTEST_PRIOR_ROUNDS);
     return {
       ...p,
       nearMissScore,
       luckPoints,
+      weightedAverageHour,
+      weightedAverageMinutes: Math.round(weightedAverageHour * 60),
+      weightedAverageTimeLabel: formatAvgHourLabel(weightedAverageHour),
+      fastestAwardEligible: p.totalRounds >= MIN_FASTEST_ROUNDS,
     };
   });
 
@@ -793,10 +846,13 @@ export function buildLeaderboardData(selections = {}, archives = [], drawResults
     metric: (p) => `เปลี่ยนเลข ${p.uniqueCount} แบบ (${p.uniqueRatio}% ของงวด)`,
   });
 
-  const topFastest = selectTopAwardWinners(scored, {
-    compare: (a, b) => Math.round(a.avgHour * 60) - Math.round(b.avgHour * 60) || b.totalRounds - a.totalRounds,
-    tieKey: (p) => `${Math.round(p.avgHour * 60)}:${p.totalRounds}`,
-    metric: (p) => `ร่วม ${p.totalRounds} ครั้ง • เฉลี่ย ${p.avgTimeLabel} • เร็วสุด ${p.fastestTimeLabel}`,
+  const topFastest = selectTopAwardWinners(scored.filter((p) => p.fastestAwardEligible), {
+    compare: (a, b) =>
+      a.weightedAverageMinutes - b.weightedAverageMinutes ||
+      b.totalRounds - a.totalRounds ||
+      Math.round(a.avgHour * 60) - Math.round(b.avgHour * 60),
+    tieKey: (p) => `${p.weightedAverageMinutes}:${p.totalRounds}:${Math.round(p.avgHour * 60)}:${Math.round(p.fastestHour * 60)}`,
+    metric: (p) => `ร่วม ${p.totalRounds} งวด • เฉลี่ยถ่วงน้ำหนัก ${p.weightedAverageTimeLabel} • เร็วที่สุด ${p.fastestTimeLabel}`,
   });
 
   const awards = [
@@ -844,9 +900,9 @@ export function buildLeaderboardData(selections = {}, archives = [], drawResults
       id: 'clutch',
       icon: '🌙',
       title: 'คนไวสุด',
-      subtitle: 'เฉลี่ยจากทุกงวดที่เข้าร่วม • เวลาเท่ากันให้คนที่ร่วมมากกว่ามาก่อน',
+      subtitle: `ใช้เวลาเฉลี่ยถ่วงน้ำหนักตามจำนวนงวดที่ร่วม • ต้องร่วมอย่างน้อย ${MIN_FASTEST_ROUNDS} งวด • ค่าเฉลี่ยรวม 3 งวดเป็นฐาน เพื่อไม่ให้ผู้เล่นน้อยครั้งได้เปรียบจากเวลาเพียงไม่กี่ครั้ง`,
       winners: topFastest,
-      emptyNote: 'ยังไม่มีข้อมูล',
+      emptyNote: `ยังไม่มีผู้เข้าเกณฑ์ (ต้องร่วมอย่างน้อย ${MIN_FASTEST_ROUNDS} งวด)`,
     },
   ];
 

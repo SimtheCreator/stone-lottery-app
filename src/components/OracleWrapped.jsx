@@ -1000,8 +1000,22 @@ export default function OracleWrapped({
                           <span aria-hidden="true">{section.icon}</span>
                           <h3>{section.title}</h3>
                         </div>
-                        <p className="oracle-fortune-omen">{section.omen}</p>
-                        <p className="oracle-fortune-advice">{section.advice}</p>
+                        {section.key === 'love' && Array.isArray(section.cases) ? (
+                          <div className="oracle-love-cases">
+                            {section.cases.map((caseReading) => (
+                              <article className={`oracle-love-case oracle-love-${caseReading.key}`} key={caseReading.key}>
+                                <h4>{caseReading.label}</h4>
+                                <p className="oracle-fortune-omen">{caseReading.omen}</p>
+                                <p className="oracle-fortune-advice">{caseReading.advice}</p>
+                              </article>
+                            ))}
+                          </div>
+                        ) : (
+                          <>
+                            <p className="oracle-fortune-omen">{section.omen}</p>
+                            <p className="oracle-fortune-advice">{section.advice}</p>
+                          </>
+                        )}
                       </article>
                     )) : (
                       <p className="oracle-fortune-advice">คำพยากรณ์รายด้านยังไม่พร้อมแสดงในข้อมูลชุดนี้ กรุณากลับมาเปิดใหม่อีกครั้ง</p>

@@ -2455,3 +2455,43 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+
+/* Relationship-stage readings inside the love horoscope card. */
+.oracle-love-cases {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.oracle-love-case {
+  min-width: 0;
+  border: 1px solid rgba(255, 212, 117, 0.16);
+  border-radius: 9px;
+  padding: 9px 10px;
+  background: rgba(19, 10, 58, 0.34);
+}
+
+.oracle-love-case h4 {
+  margin: 0 0 6px;
+  color: #ffe5a6;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.oracle-love-case .oracle-fortune-omen {
+  font-size: 0.72rem;
+  margin-bottom: 5px;
+}
+
+.oracle-love-case .oracle-fortune-advice {
+  font-size: 0.69rem;
+  line-height: 1.55;
+}
+
+@media (max-width: 560px) {
+  .oracle-love-cases {
+    grid-template-columns: 1fr;
+  }
+}
