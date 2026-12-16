@@ -299,3 +299,15 @@
 - เพิ่ม CSS ให้ข้อความคำทำนายใช้การตัดบรรทัดแบบปกติของภาษาไทย ไม่บังคับตัดกลางคำ และรองรับหน้าจอแคบ
 - รวมเข้า `main` ผ่าน PR #17 (`Keep Thai Oracle text complete and remove repeated notes`) ด้วย squash commit `fe2b60119b5225e4096ca660c6d04c132ec49c06`
 - GitHub check ของ commit PR ล่าสุดรายงาน `success — Deployment has completed`; กำลังตรวจ Production deployment หลัง merge
+
+
+## Milestone: Count Only Real Rounds for Attendance & Streak (PR in progress)
+
+- พบว่าตัวสร้างรอบนำ Archive ทุกแถวมาเรียงเป็นหมายเลขงวด แม้บาง Archive เป็นข้อมูลทดลองที่มีเฉพาะ `IL201` หรือไม่มีรายการเลือกเลขเลย จึงสร้างหมายเลขงวดแทรกและทำให้ Streak ของคนจริงขาดช่วง รวมถึงทำให้ตัวหาร Attendance มากเกินจริง
+- ปรับ `buildRoundsFromFirebase` ให้กรองบัญชีทดสอบใน `EXCLUDED_PARTICIPANT_SET` ออกจาก Archive และกระดานปัจจุบันก่อน
+- Archive ที่เหลือผู้เลือกเลขจริงเป็นศูนย์จะไม่ถูกนับเป็นงวด
+- กำหนด `roundIndex` ใหม่หลังกรองเฉพาะงวดจริง โดยเรียงตามเวลา Archive เดิม; รักษา Firestore document ID ไว้เหมือนเดิมเพื่อให้ผลรางวัลที่ผูกกับ Archive ไม่หลุด
+- Attendance denominator และ Streak จึงใช้ลำดับชุดงวดจริงชุดเดียวกัน; ผู้เล่นที่เลือกครบ 12 จาก 12 งวดจริงจะแสดง 100% และ Streak 12
+- ไม่ลบ/แก้ไข Archive หรือเอกสาร Firestore และไม่เปลี่ยนสูตรคะแนน Streak ที่ใช้ 2 คะแนนต่อหนึ่งงวดสูงสุด
+- Static simulation: Archive 16 แถว (4 แถวมีเฉพาะ IL201 และ 12 แถวผู้เล่นจริง) → 12 งวดจริง, 12/12 = 100%, Streak = 12
+- อยู่บน branch `fix/real-round-only-streak-and-participation`; รอ Vercel Preview ก่อน merge
