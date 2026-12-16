@@ -2526,3 +2526,91 @@
 .oracle-love-case h4 {
   display: block;
 }
+
+
+/* Balanced Year Oracle layout: 3 life areas above, relationship reading full width. */
+.oracle-fortune-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+}
+
+.oracle-fortune-love {
+  grid-column: 1 / -1;
+}
+
+.oracle-fortune-love .oracle-love-cases {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.oracle-fortune-love .oracle-love-case {
+  height: 100%;
+  box-sizing: border-box;
+  padding: 13px 15px;
+}
+
+.oracle-fortune-love .oracle-love-case h4 {
+  padding-bottom: 7px;
+  border-bottom: 1px solid rgba(255, 212, 117, 0.15);
+  margin-bottom: 8px;
+  font-size: 0.82rem;
+}
+
+.oracle-fortune-love .oracle-love-case .oracle-fortune-omen {
+  font-size: 0.76rem;
+  line-height: 1.6;
+  margin-bottom: 7px;
+}
+
+.oracle-fortune-love .oracle-love-case .oracle-fortune-advice {
+  font-size: 0.73rem;
+  line-height: 1.65;
+}
+
+@media (max-width: 1100px) {
+  .oracle-fortune-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .oracle-fortune-health,
+  .oracle-fortune-love {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 780px) {
+  .oracle-fortune-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .oracle-fortune-health,
+  .oracle-fortune-love {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 560px) {
+  .oracle-fortune-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .oracle-fortune-health,
+  .oracle-fortune-love {
+    grid-column: auto;
+  }
+
+  .oracle-fortune-love .oracle-love-cases {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .oracle-fortune-love .oracle-love-case {
+    padding: 11px 12px;
+  }
+}
+
+@media (max-width: 420px) {
+  .oracle-fortune-love .oracle-love-cases {
+    grid-template-columns: 1fr;
+  }
+}
