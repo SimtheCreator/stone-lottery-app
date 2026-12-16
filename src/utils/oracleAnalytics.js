@@ -426,7 +426,7 @@ function buildPersonalizedOracle(stats) {
     { key: 'health', icon: '☾', title: 'สุขภาพและพลังใจ', omen: fortune.health[0], advice: fortune.health[1] },
   ];
 
-  const forecastOverview = `ปี 2570 ไพ่ “${archetype.thTitle}” เปิดทางให้คุณใช้จุดแข็งด้าน${behavior.strength} ปีนี้จะก้าวหน้าได้ดีเมื่อคุณรู้จักใช้ความถนัด พร้อมปรับสมดุลในจุดที่ควรระวัง`;
+  const forecastOverview = `ปี 2570 ไพ่ “${archetype.thTitle}” ชวนให้คุณใช้จุดเด่นของตัวเองให้เต็มที่ จุดแข็งของคุณคือ ${behavior.strength} ส่วนคำเตือนสำคัญคือ ${behavior.caution} ปีนี้จะก้าวหน้าได้ดีเมื่อคุณใช้ความถนัดควบคู่กับการรู้จังหวะผ่อนหนักผ่อนเบา`;
   const forecastText = [
     forecastOverview,
     ...forecastSections.map((section) => `${section.title}: ${section.omen} ${section.advice}`),
